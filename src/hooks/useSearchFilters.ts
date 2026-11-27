@@ -11,40 +11,75 @@ const SORT_VALUES: SortOption[] = [
   'distance',
 ];
 
-const RECENT_KEY = 'souqna.recentSearches';
-const RECENT_LIMIT = 6;
+export const RECENT_SEARCHES_KEY = 'souqna.recentSearches';
+export const RECENT_SEARCHES_LIMIT = 5;
 
-/** Reads the last search terms so returning users can repeat them in a tap. */
+/** Reads up to the last 5 unique search terms saved in localStorage. */
 export const readRecentSearches = (): string[] => {
   try {
-    const raw = window.localStorage.getItem(RECENT_KEY);
+    const raw = window.localStorage.getItem(RECENT_SEARCHES_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter(item => typeof item === 'string') : [];
+    if (!Array.isArray(parsed)) return [];
+
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const item of parsed) {
+      if (typeof item !== 'string') continue;
+      const trimmed = item.trim();
+      if (!trimmed) continue;
+      const key = trimmed.toLocaleLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(trimmed);
+      if (result.length >= RECENT_SEARCHES_LIMIT) break;
+    }
+    return result;
   } catch {
     return [];
   }
 };
 
-export const rememberSearch = (term: string) => {
+export const rememberSearch = (term: string): string[] => {
   const trimmed = term.trim();
-  if (!trimmed) return;
+  const current = readRecentSearches();
+  if (!trimmed) return current;
+
+  const key = trimmed.toLocaleLowerCase();
+  const next = [
+    trimmed,
+    ...current.filter(item => item.toLocaleLowerCase() !== key),
+  ].slice(0, RECENT_SEARCHES_LIMIT);
+
   try {
-    const next = [trimmed, ...readRecentSearches().filter(item => item !== trimmed)].slice(
-      0,
-      RECENT_LIMIT,
-    );
-    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
   } catch {
     /* storage unavailable */
   }
+  return next;
 };
 
-export const clearRecentSearches = () => {
+export const removeRecentSearch = (term: string): string[] => {
+  const key = term.trim().toLocaleLowerCase();
+  const next = readRecentSearches().filter(item => item.toLocaleLowerCase() !== key);
   try {
-    window.localStorage.removeItem(RECENT_KEY);
+    if (next.length) {
+      window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+    } else {
+      window.localStorage.removeItem(RECENT_SEARCHES_KEY);
+    }
   } catch {
     /* storage unavailable */
   }
+  return next;
+};
+
+export const clearRecentSearches = (): string[] => {
+  try {
+    window.localStorage.removeItem(RECENT_SEARCHES_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+  return [];
 };
 
 const ATTR_PREFIX = 'attr.';

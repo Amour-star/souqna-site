@@ -1,6 +1,7 @@
 import {memo, useState} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
+import {motion, useReducedMotion} from 'framer-motion';
 import {CONDITION, PRODUCT_STATUS} from '@/lib/config';
 import {
   formatPrice,
@@ -9,6 +10,11 @@ import {
   relativeTime,
 } from '@/lib/format';
 import {localizedField} from '@/lib/i18n';
+import {
+  cardEntryAnimate,
+  cardEntryInitial,
+  cardEntryTransition,
+} from '@/lib/motion';
 import {useAuth} from '@/lib/auth/AuthContext';
 import {useFavorites} from '@/hooks/useFavorites';
 import {Badge, Skeleton} from '@/components/ui';
@@ -129,10 +135,13 @@ export const ListingCardSkeleton = ({layout = 'grid'}: {layout?: 'grid' | 'list'
       <div className="listing-card__media">
         <Skeleton height="100%" radius={0} />
       </div>
-      <div className="listing-card__body">
-        <Skeleton height={16} width="85%" />
-        <Skeleton height={18} width="45%" />
-        <Skeleton height={12} width="65%" />
+      <div className="listing-card__body listing-card__body--skeleton">
+        <div className="listing-card__title-skeleton">
+          <Skeleton height={15} width="88%" />
+          <Skeleton height={15} width="58%" />
+        </div>
+        <Skeleton height={18} width="46%" />
+        <Skeleton height={12} width="68%" />
       </div>
     </div>
   </div>
@@ -141,16 +150,43 @@ export const ListingCardSkeleton = ({layout = 'grid'}: {layout?: 'grid' | 'list'
 export const ListingGrid = ({
   products,
   layout = 'grid',
+  animate = false,
+  animationKey,
 }: {
   products: Product[];
   layout?: 'grid' | 'list';
-}) => (
-  <div className={`listing-grid listing-grid--${layout}`}>
-    {products.map((product, index) => (
-      <ListingCard key={product.id} product={product} layout={layout} index={index} />
-    ))}
-  </div>
-);
+  /** Enables subtle staggered entry transitions for each listing card. */
+  animate?: boolean;
+  /** Replays entry transitions when the result set changes (e.g. filters/page). */
+  animationKey?: string;
+}) => {
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  if (!animate) {
+    return (
+      <div className={`listing-grid listing-grid--${layout}`}>
+        {products.map((product, index) => (
+          <ListingCard key={product.id} product={product} layout={layout} index={index} />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div key={animationKey} className={`listing-grid listing-grid--${layout}`}>
+      {products.map((product, index) => (
+        <motion.div
+          key={product.id}
+          className="listing-grid__item"
+          initial={cardEntryInitial(prefersReducedMotion)}
+          animate={cardEntryAnimate}
+          transition={cardEntryTransition(index, prefersReducedMotion)}>
+          <ListingCard product={product} layout={layout} index={index} />
+        </motion.div>
+      ))}
+    </div>
+  );
+};
 
 export const ListingGridSkeleton = ({
   count = 8,

@@ -219,12 +219,14 @@ export const Modal = ({
   open,
   onClose,
   title,
+  size = 'md',
   children,
   actions,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  size?: 'md' | 'lg';
   children?: ReactNode;
   actions?: ReactNode;
 }) => {
@@ -287,7 +289,7 @@ export const Modal = ({
         if (event.target === event.currentTarget) onClose();
       }}>
       <div
-        className="modal"
+        className={`modal${size === 'lg' ? ' modal--lg' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}

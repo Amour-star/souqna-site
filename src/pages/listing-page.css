@@ -97,3 +97,4 @@
 .seller-card__verified { color: var(--success); margin-inline-start: 4px; }
 
 .listing-detail__similar { margin-top: var(--space-7); }
+.listing-detail__login-note { margin: 0; text-align: center; }

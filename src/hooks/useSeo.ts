@@ -1,18 +1,16 @@
 import {useEffect} from 'react';
 import {SITE_URL} from '@/lib/config';
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  buildCanonicalUrl,
+  formatSeoTitle,
+  ogLocaleForLanguage,
+  type JsonLdObject,
+  type MetaTagsConfig,
+} from '@/lib/seoMeta';
 
-interface SeoInput {
-  title: string;
-  description?: string;
-  /** Path relative to the site root, e.g. `/listing/abc`. */
-  canonicalPath?: string;
-  image?: string | null;
-  type?: 'website' | 'article' | 'product';
-  /** Set for pages that must never be indexed (account, messages, …). */
-  noIndex?: boolean;
-  /** JSON-LD structured data injected while the page is mounted. */
-  structuredData?: Record<string, unknown> | null;
-}
+export type SeoInput = MetaTagsConfig;
 
 const setMetaByName = (name: string, content: string) => {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
@@ -47,6 +45,7 @@ const setCanonical = (href: string) => {
 };
 
 const STRUCTURED_DATA_ID = 'souqna-structured-data';
+const MANAGED_JSONLD_ATTR = 'data-souqna-jsonld';
 
 const decode = (value: string) => {
   try {
@@ -76,9 +75,9 @@ const serverOwnsHead = (): boolean => {
 };
 
 /**
- * Per-route document head management: title, description, canonical, Open
- * Graph and JSON-LD. The app is client-rendered, so this runs on navigation;
- * crawlers that execute JavaScript (Google, Bing) pick the values up.
+ * Per-route document head management: title, description, canonical URL,
+ * Open Graph, Twitter Cards, robots directives, and Schema.org JSON-LD.
+ * Shared by the declarative `<MetaTags />` component and direct hook callers.
  */
 export const useSeo = ({
   title,
@@ -87,50 +86,82 @@ export const useSeo = ({
   image,
   type = 'website',
   noIndex,
+  language,
   structuredData,
 }: SeoInput) => {
+  const serializedStructuredData = structuredData ? JSON.stringify(structuredData) : '';
+
   useEffect(() => {
     if (serverOwnsHead()) return undefined;
-    const fullTitle = /سوقنا|Souqna/.test(title) ? title : `${title} | سوقنا`;
+
+    const activeLang = language || document.documentElement.lang || 'ar';
+    const fullTitle = formatSeoTitle(title, activeLang);
+    const resolvedDescription = description?.trim() || DEFAULT_DESCRIPTION;
+    const resolvedImage = image || DEFAULT_OG_IMAGE;
+    const canonicalUrl = buildCanonicalUrl(
+      canonicalPath,
+      SITE_URL,
+      window.location.pathname,
+    );
+    const siteName = activeLang.startsWith('en') ? 'Souqna' : 'سوقنا';
+
     document.title = fullTitle;
 
-    if (description) {
-      setMetaByName('description', description);
-      setMetaByProperty('og:description', description);
-    }
+    setMetaByName('description', resolvedDescription);
+    setMetaByName('robots', noIndex ? 'noindex, nofollow' : 'index, follow');
+
+    setCanonical(canonicalUrl);
 
     setMetaByProperty('og:title', fullTitle);
+    setMetaByProperty('og:description', resolvedDescription);
     setMetaByProperty('og:type', type === 'product' ? 'product' : type);
-    setMetaByProperty('og:site_name', 'سوقنا');
+    setMetaByProperty('og:url', canonicalUrl);
+    setMetaByProperty('og:image', resolvedImage);
+    setMetaByProperty('og:site_name', siteName);
+    setMetaByProperty('og:locale', ogLocaleForLanguage(activeLang));
+
     setMetaByName('twitter:card', image ? 'summary_large_image' : 'summary');
-
-    const url = `${SITE_URL}${canonicalPath ?? window.location.pathname}`;
-    setCanonical(url);
-    setMetaByProperty('og:url', url);
-
-    if (image) setMetaByProperty('og:image', image);
-
-    setMetaByName('robots', noIndex ? 'noindex, nofollow' : 'index, follow');
+    setMetaByName('twitter:title', fullTitle);
+    setMetaByName('twitter:description', resolvedDescription);
+    setMetaByName('twitter:image', resolvedImage);
 
     return () => {
       // Reset the indexing directive so a private page never leaves a stale
       // noindex behind for the next route.
       setMetaByName('robots', 'index, follow');
     };
-  }, [title, description, canonicalPath, image, type, noIndex]);
+  }, [title, description, canonicalPath, image, type, noIndex, language]);
 
   useEffect(() => {
     if (serverOwnsHead()) return undefined;
-    const existing = document.getElementById(STRUCTURED_DATA_ID);
-    existing?.remove();
-    if (!structuredData) return undefined;
 
-    const script = document.createElement('script');
-    script.id = STRUCTURED_DATA_ID;
-    script.type = 'application/ld+json';
-    script.textContent = JSON.stringify(structuredData);
-    document.head.appendChild(script);
+    document.getElementById(STRUCTURED_DATA_ID)?.remove();
+    document.head
+      .querySelectorAll(`script[${MANAGED_JSONLD_ATTR}="true"]`)
+      .forEach(node => node.remove());
 
-    return () => script.remove();
-  }, [structuredData]);
+    if (!serializedStructuredData) return undefined;
+
+    let items: JsonLdObject[] = [];
+    try {
+      const parsed = JSON.parse(serializedStructuredData) as JsonLdObject | JsonLdObject[];
+      items = Array.isArray(parsed) ? parsed.filter(Boolean) : [parsed];
+    } catch {
+      return undefined;
+    }
+
+    const scripts: HTMLScriptElement[] = items.map((entry, index) => {
+      const script = document.createElement('script');
+      if (index === 0) script.id = STRUCTURED_DATA_ID;
+      script.setAttribute(MANAGED_JSONLD_ATTR, 'true');
+      script.type = 'application/ld+json';
+      script.textContent = JSON.stringify(entry);
+      document.head.appendChild(script);
+      return script;
+    });
+
+    return () => {
+      scripts.forEach(script => script.remove());
+    };
+  }, [serializedStructuredData]);
 };

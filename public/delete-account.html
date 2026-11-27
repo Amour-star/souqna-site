@@ -1,340 +1,224 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Delete Account - Souqna</title>
-  <meta name="description" content="Request account deletion from Souqna marketplace" />
+  <title>حذف الحساب | سوقنا</title>
+  <meta name="description" content="طلب حذف حسابك نهائياً من منصة وتطبيق سوقنا." />
   <meta name="theme-color" content="#008e91" />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
   <style>
     :root {
       --brand: #008e91;
-      --brand-light: #00a8ac;
       --brand-dark: #006f72;
-      --white: #ffffff;
-      --black: #000000;
-      --gray-50: #f8fafc;
-      --gray-100: #f1f5f9;
-      --gray-200: #e2e8f0;
-      --gray-600: #475569;
-      --gray-700: #334155;
-      --gray-900: #0f172a;
-      --red-500: #ef4444;
-      --red-600: #dc2626;
-      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-      --border-radius: 8px;
-      --border-radius-lg: 12px;
+      --bg: #f6f8f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --danger: #dc2626;
+      --danger-dark: #b91c1c;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
     }
-    
-    * {
-      box-sizing: border-box;
-    }
-    
-    html, body {
+    * { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0;
-      height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, sans-serif;
-      line-height: 1.6;
-      color: var(--black);
-      background: var(--gray-50);
+      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      font-size: 16px;
     }
-    
-    .container {
-      max-width: 600px;
+    a { color: var(--brand-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .site-header__inner {
+      max-width: 960px;
       margin: 0 auto;
-      padding: 20px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    
-    .card {
-      background: var(--white);
-      border-radius: var(--border-radius-lg);
-      box-shadow: var(--shadow);
-      padding: 40px;
-      text-align: center;
-    }
-    
-    .logo {
+      padding: 14px 20px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 12px;
-      font-weight: 800;
-      font-size: 1.8rem;
-      color: var(--brand);
-      margin-bottom: 32px;
+      gap: 20px;
+      flex-wrap: wrap;
     }
-    
-    .logo-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 3px solid var(--white);
-      display: flex;
+    .site-header__brand {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(0, 142, 145, 0.3);
-      overflow: hidden;
-    }
-    
-    .logo-icon img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    
-    h1 {
-      color: var(--gray-900);
-      font-size: 2rem;
-      margin: 0 0 16px 0;
+      gap: 8px;
       font-weight: 700;
-    }
-    
-    .subtitle {
-      color: var(--gray-600);
-      font-size: 1.1rem;
-      margin: 0 0 32px 0;
-    }
-    
-    .warning-box {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: var(--border-radius);
-      padding: 20px;
-      margin: 24px 0;
-      text-align: left;
-    }
-    
-    .warning-box h3 {
-      color: var(--red-600);
-      margin: 0 0 12px 0;
-      font-size: 1.1rem;
-      font-weight: 600;
-    }
-    
-    .warning-box ul {
-      margin: 0;
-      padding-left: 20px;
-      color: var(--gray-700);
-    }
-    
-    .warning-box li {
-      margin: 8px 0;
-    }
-    
-    .btn {
-      display: inline-block;
-      padding: 12px 24px;
-      border: none;
-      border-radius: var(--border-radius);
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.2s ease;
-      cursor: pointer;
-      font-size: 1rem;
-      margin: 8px;
-    }
-    
-    .btn-danger {
-      background: var(--red-500);
-      color: var(--white);
-    }
-    
-    .btn-danger:hover {
-      background: var(--red-600);
-      text-decoration: none;
-      transform: translateY(-1px);
-    }
-    
-    .btn-secondary {
-      background: var(--gray-200);
-      color: var(--gray-700);
-    }
-    
-    .btn-secondary:hover {
-      background: var(--gray-300);
-      text-decoration: none;
-      transform: translateY(-1px);
-    }
-    
-    .instructions {
-      background: var(--gray-100);
-      border-radius: var(--border-radius);
-      padding: 20px;
-      margin: 24px 0;
-      text-align: left;
-    }
-    
-    .instructions h4 {
-      margin: 0 0 12px 0;
+      font-size: 1.25rem;
       color: var(--brand);
-      font-weight: 600;
+      white-space: nowrap;
     }
-    
-    .instructions ol {
-      margin: 0;
-      padding-left: 20px;
+    .site-header__brand:hover { text-decoration: none; }
+    .site-header__brand img { width: 30px; height: 30px; border-radius: 50%; }
+    .site-header nav {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-inline-start: auto;
     }
-    
-    .instructions li {
-      margin: 8px 0;
-      color: var(--gray-700);
-    }
-    
-    .email-template {
-      background: var(--white);
-      border: 1px solid var(--gray-200);
-      border-radius: var(--border-radius);
-      padding: 16px;
-      margin: 16px 0;
-      font-family: monospace;
-      font-size: 0.9rem;
-      text-align: left;
-      color: var(--gray-700);
-    }
-    
-    .bilingual {
-      margin-top: 32px;
-      padding-top: 24px;
-      border-top: 1px solid var(--gray-200);
-    }
-    
-    .arabic {
-      direction: rtl;
-      text-align: right;
-    }
-    
-    .back-link {
-      margin-top: 32px;
-    }
-    
-    .back-link a {
-      color: var(--brand);
-      text-decoration: none;
+    .site-header nav a {
+      color: var(--text-muted);
+      font-size: 0.9375rem;
       font-weight: 500;
+      white-space: nowrap;
     }
-    
-    .back-link a:hover {
-      text-decoration: underline;
+    .site-header nav a:hover { color: var(--brand-dark); font-weight: 600; }
+    .container { max-width: 720px; margin: 0 auto; padding: 36px 20px 56px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
     }
-  
-    .site-header { background: var(--white, #fff); border-bottom: 1px solid var(--gray-200, #e2e8f0); }
-    .site-header__inner { max-width: 900px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .site-header__brand { font-weight: 700; font-size: 1.25rem; color: var(--brand, #008e91); text-decoration: none; }
-    .site-header nav { display: flex; gap: 16px; flex-wrap: wrap; margin-inline-start: auto; }
-    .site-header nav a { color: var(--gray-700, #334155); text-decoration: none; font-size: .95rem; }
-    .site-header nav a:hover { color: var(--brand, #008e91); }
+    @media (max-width: 600px) { .card { padding: 22px 18px; } }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem); line-height: 1.4; }
+    .subtitle { color: var(--text-muted); margin: 0 0 24px; }
+    .warning-box {
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 20px 0;
+    }
+    .warning-box h2 { margin: 0 0 8px; font-size: 1.05rem; color: #991b1b; }
+    .warning-box ul { margin: 0; padding-inline-start: 20px; color: #7f1d1d; }
+    .box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 16px 0;
+    }
+    .box h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--brand-dark); }
+    .box ol { margin: 0; padding-inline-start: 20px; color: var(--text-muted); }
+    .box p { margin: 10px 0 0; color: var(--text-muted); font-size: 0.9375rem; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      text-decoration: none;
+    }
+    .btn--danger { background: var(--danger); color: #ffffff; }
+    .btn--danger:hover { background: var(--danger-dark); text-decoration: none; }
+    .btn--secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn--secondary:hover { border-color: var(--brand); color: var(--brand-dark); text-decoration: none; }
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 20px;
+      margin-top: 40px;
+    }
+    .site-footer__inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .site-footer__links { display: flex; flex-wrap: wrap; gap: 14px; }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="site-header__inner">
-      <a class="site-header__brand" href="/">Souqna · سوقنا</a>
-      <nav aria-label="Souqna">
-        <a href="/">Home</a>
-        <a href="/faq.html">FAQ</a>
-        <a href="/safety.html">Safety</a>
-        <a href="/support.html">Support</a>
-        <a href="/privacy.html">Privacy</a>
-        <a href="/terms.html">Terms</a>
+      <a class="site-header__brand" href="/">
+        <img src="/logo.png" alt="" width="30" height="30" />
+        <span>سوقنا</span>
+      </a>
+      <nav aria-label="التنقل الرئيسي">
+        <a href="/">الرئيسية</a>
+        <a href="/how-it-works.html">كيف يعمل</a>
+        <a href="/faq.html">الأسئلة الشائعة</a>
+        <a href="/safety.html">الأمان</a>
+        <a href="/support.html">الدعم</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
       </nav>
     </div>
   </header>
-  <div class="container">
-    <div class="card">
-      <div class="logo">
-        <div class="logo-icon">
-          <img src="./logo.png" alt="Souqna Logo" />
-        </div>
-        Souqna
-      </div>
-      
-      <h1>Delete Your Account</h1>
-      <p class="subtitle">We're sorry to see you go. Please read the information below before proceeding.</p>
-      
+
+  <main class="container">
+    <article class="card">
+      <h1>حذف حسابك في سوقنا</h1>
+      <p class="subtitle">يؤسفنا مغادرتك. يرجى قراءة التفاصيل أدناه قبل متابعة طلب حذف الحساب.</p>
+
       <div class="warning-box">
-        <h3>⚠️ Important: This action cannot be undone</h3>
+        <h2>تنبيه مهم: لا يمكن التراجع عن هذا الإجراء</h2>
         <ul>
-          <li>All your listings will be permanently removed</li>
-          <li>Your messages and conversations will be deleted</li>
-          <li>You will lose access to your account history</li>
-          <li>This process may take up to 30 days to complete</li>
+          <li>ستتم إزالة جميع إعلاناتك وصورها نهائياً.</li>
+          <li>ستُحذف رسائلك ومحادثاتك ومفضلاتك.</li>
+          <li>ستفقد الوصول إلى سجل حسابك وتوثيق البائع إن وُجد.</li>
+          <li>تستغرق معالجة الحذف الكامل مدة أقصاها 30 يوماً.</li>
         </ul>
       </div>
-      
-      <div class="instructions">
-        <h4>✅ Fastest way: delete it yourself</h4>
+
+      <div class="box">
+        <h2>1. الطريقة الأسرع: الحذف الذاتي من حسابك</h2>
         <ol>
-          <li>Sign in at <a href="https://www.souqna.net/login">souqna.net</a></li>
-          <li>Open <strong>Profile → Settings</strong></li>
-          <li>Select <strong>Delete Account</strong> and confirm</li>
+          <li>سجّل الدخول إلى <a href="/login">حسابك في سوقنا</a>.</li>
+          <li>افتح <strong>حسابي ← الإعدادات</strong>.</li>
+          <li>اختر <strong>حذف حسابي</strong> وأكّد العملية.</li>
         </ol>
-        <p style="margin: 12px 0 0; color: var(--gray-600); font-size: 0.95rem;">
-          Same option is under <strong>Profile → My Account</strong> in the mobile app.
-        </p>
+        <p>يتوفر الخيار نفسه داخل تطبيق الهاتف ضمن <strong>حسابي ← الإعدادات ← حذف الحساب</strong>.</p>
       </div>
 
-      <div class="instructions">
-        <h4>📧 Can't sign in? Request it by email:</h4>
+      <div class="box">
+        <h2>2. إذا تعذّر تسجيل الدخول: طلب الحذف عبر البريد</h2>
         <ol>
-          <li>Click the button below to send us an email</li>
-          <li>Include your account details (email, phone number)</li>
-          <li>We'll process your request within 30 days</li>
-          <li>You'll receive a confirmation email when completed</li>
+          <li>اضغط على زر «إرسال طلب حذف الحساب» أدناه.</li>
+          <li>أدرج البريد الإلكتروني أو رقم الهاتف المسجّل به حسابك.</li>
+          <li>سنعالج طلبك خلال 30 يوماً ونرسل لك تأكيداً عند الاكتمال.</li>
         </ol>
       </div>
 
-      <div class="email-template">
-        <strong>Email Template:</strong><br><br>
-        To: payment@souqna.net<br>
-        Subject: Account Deletion Request<br><br>
-        Hello,<br><br>
-        I would like to delete my Souqna account.<br><br>
-        Account details:<br>
-        - Email: [your email]<br>
-        - Phone: [your phone number]<br>
-        - Reason (optional): [reason for deletion]<br><br>
-        Thank you.
+      <div class="actions">
+        <a class="btn btn--danger" href="mailto:payment@souqna.net?subject=%D8%B7%D9%84%D8%A8%20%D8%AD%D8%B0%D9%81%20%D8%AD%D8%B3%D8%A7%D8%A8%20-%20%D8%B3%D9%88%D9%82%D9%86%D8%A7&body=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%0A%0A%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AD%D8%B0%D9%81%20%D8%AD%D8%B3%D8%A7%D8%A8%D9%8A%20%D9%88%D8%AC%D9%85%D9%8A%D8%B9%20%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%D9%8A%20%D9%85%D9%86%20%D8%B3%D9%88%D9%82%D9%86%D8%A7.%0A%0A%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20%D8%A7%D9%84%D8%AD%D8%B3%D8%A7%D8%A8%3A%0A-%20%D8%A7%D9%84%D8%A8%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%3A%20%0A-%20%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%AA%D9%81%3A%20%0A%0A%D8%B4%D9%83%D8%B1%D8%A7%D9%8B.">إرسال طلب حذف الحساب</a>
+        <a class="btn btn--secondary" href="/profile/settings">الانتقال إلى الإعدادات</a>
+        <a class="btn btn--secondary" href="/">إلغاء والعودة للرئيسية</a>
       </div>
-      
-      <div>
-        <a href="mailto:payment@souqna.net?subject=Account%20Deletion%20Request&body=Hello%2C%0A%0AI%20would%20like%20to%20delete%20my%20Souqna%20account.%0A%0AAccount%20details%3A%0A-%20Email%3A%20%0A-%20Phone%3A%20%0A-%20Reason%20(optional)%3A%20%0A%0AThank%20you." class="btn btn-danger">
-          🗑️ Send Deletion Request
-        </a>
-        <a href="/" class="btn btn-secondary">Cancel</a>
-      </div>
-      
-      <div class="bilingual arabic">
-        <h2>حذف حسابك</h2>
-        <p>نحن آسفون لرؤيتك تغادر. يرجى قراءة المعلومات أدناه قبل المتابعة.</p>
-        
-        <div class="warning-box">
-          <h3>⚠️ مهم: لا يمكن التراجع عن هذا الإجراء</h3>
-          <ul style="text-align: right;">
-            <li>ستتم إزالة جميع إعلاناتك نهائياً</li>
-            <li>ستُحذف رسائلك ومحادثاتك</li>
-            <li>ستفقد الوصول إلى تاريخ حسابك</li>
-            <li>قد تستغرق هذه العملية حتى 30 يوماً لتكتمل</li>
-          </ul>
-        </div>
-        
-        <p>
-          <strong>الطريقة الأسرع:</strong> سجّل الدخول إلى
-          <a href="https://www.souqna.net/login">souqna.net</a>، ثم افتح
-          <strong>الملف الشخصي ← الإعدادات</strong> واختر <strong>حذف الحساب</strong>. نفس الخيار
-          متوفر في التطبيق ضمن <strong>الملف الشخصي ← حسابي</strong>.
-        </p>
-        <p>إذا تعذّر عليك تسجيل الدخول، أرسل لنا بريداً إلكترونياً على: <strong>payment@souqna.net</strong>، وسنعالج الطلب خلال 30 يوماً.</p>
-      </div>
-      
-      <div class="back-link">
-        <a href="/">← Back to Souqna</a>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>© سوقنا. جميع الحقوق محفوظة.</span>
+      <div class="site-footer__links">
+        <a href="/safety.html">الأمان</a>
+        <a href="/faq.html">الأسئلة الشائعة</a>
+        <a href="/how-it-works.html">كيف يعمل</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
+        <a href="/support.html">الدعم</a>
+        <a href="/data-deletion.html">حذف بياناتي</a>
+        <a href="/support.html#contact">تواصل معنا</a>
       </div>
     </div>
-  </div>
+  </footer>
 </body>
 </html>

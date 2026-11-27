@@ -3,401 +3,322 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>الأسئلة الشائعة | Souqna FAQ</title>
-  <meta name="description" content="أجوبة الأسئلة الشائعة حول استخدام منصة سوقنا. تعلم كيفية البيع والشراء والتواصل والأمان." />
+  <title>الأسئلة الشائعة | سوقنا</title>
+  <meta name="description" content="إجابات عن الأسئلة الأكثر شيوعاً حول استخدام منصة سوقنا للبيع والشراء والبحث والتواصل والأمان في سوريا." />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
   <style>
     :root {
       --brand: #008e91;
       --brand-dark: #006f72;
-      --white: #ffffff;
-      --gray-50: #f8fafc;
-      --gray-100: #f1f5f9;
-      --gray-200: #e2e8f0;
-      --gray-700: #334155;
-      --gray-900: #0f172a;
-      --radius: 12px;
-      --shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+      --brand-soft: #e6f4f4;
+      --bg: #f6f8f9;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f6;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --radius: 14px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--gray-50);
-      color: var(--gray-900);
-      line-height: 1.8;
+      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      font-size: 16px;
     }
-    .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
-    .card {
-      background: var(--white);
-      border: 1px solid var(--gray-200);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 32px;
-      margin-bottom: 24px;
+    a { color: var(--brand-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    h1 { margin-top: 0; color: var(--brand); font-size: 2.2rem; }
-    h2 { color: var(--brand-dark); font-size: 1.4rem; margin-top: 32px; border-bottom: 2px solid var(--brand); padding-bottom: 12px; }
-    .faq-item { margin-bottom: 24px; }
-    .faq-question {
-      cursor: pointer;
-      padding: 16px;
-      background: var(--gray-50);
-      border-radius: 8px;
-      border-right: 4px solid var(--brand);
-      font-weight: 600;
+    .site-header__inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .site-header__brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+    .site-header__brand:hover { text-decoration: none; }
+    .site-header__brand img { width: 30px; height: 30px; border-radius: 50%; }
+    .site-header nav {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-inline-start: auto;
+    }
+    .site-header nav a {
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .site-header nav a:hover,
+    .site-header nav a[aria-current="page"] {
       color: var(--brand-dark);
-      user-select: none;
-      transition: all 0.2s;
+      font-weight: 600;
     }
-    .faq-question:hover { background: var(--gray-100); }
-    .faq-question::before { content: "▶ "; font-size: 0.8em; margin-left: 8px; transition: transform 0.3s; }
-    .faq-question.open::before { transform: rotate(90deg); }
+    .container { max-width: 920px; margin: 0 auto; padding: 36px 20px 56px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+    }
+    @media (max-width: 600px) { .card { padding: 22px 18px; } }
+    h1 { margin: 0 0 10px; color: var(--text); font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); line-height: 1.4; }
+    h2 {
+      margin: 32px 0 14px;
+      color: var(--brand-dark);
+      font-size: 1.2rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    p { color: var(--text-muted); }
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details[open] { border-color: #b2dfdf; background: #fbfefe; }
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--brand);
+      flex-shrink: 0;
+    }
+    details[open] summary::after { content: "−"; }
     .faq-answer {
-      display: none;
-      padding: 16px;
-      padding-top: 12px;
-      color: var(--gray-700);
-      line-height: 1.8;
+      padding: 0 18px 16px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
     }
-    .faq-answer.open { display: block; }
-    .lang-switch {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: var(--white);
-      border: 1px solid var(--gray-200);
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-size: 0.9rem;
+    .faq-answer ul, .faq-answer ol { margin: 8px 0 0; padding-inline-start: 20px; }
+    .faq-answer li { margin-bottom: 6px; }
+    .help-box {
+      margin-top: 36px;
+      padding: 24px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
     }
-    .lang-switch a { color: var(--brand); text-decoration: none; margin: 0 8px; }
-    .lang-switch a:hover { text-decoration: underline; }
-    a { color: var(--brand); }
-  
-    .site-header { background: var(--white, #fff); border-bottom: 1px solid var(--gray-200, #e2e8f0); }
-    .site-header__inner { max-width: 900px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .site-header__brand { font-weight: 700; font-size: 1.25rem; color: var(--brand, #008e91); text-decoration: none; }
-    .site-header nav { display: flex; gap: 16px; flex-wrap: wrap; margin-inline-start: auto; }
-    .site-header nav a { color: var(--gray-700, #334155); text-decoration: none; font-size: .95rem; }
-    .site-header nav a:hover { color: var(--brand, #008e91); }
+    .help-box p { margin: 0 0 8px; }
+    .help-box p:last-child { margin-bottom: 0; }
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 20px;
+      margin-top: 40px;
+    }
+    .site-footer__inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .site-footer__links { display: flex; flex-wrap: wrap; gap: 14px; }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="site-header__inner">
-      <a class="site-header__brand" href="/">سوقنا · Souqna</a>
-      <nav aria-label="Souqna">
+      <a class="site-header__brand" href="/">
+        <img src="/logo.png" alt="" width="30" height="30" />
+        <span>سوقنا</span>
+      </a>
+      <nav aria-label="التنقل الرئيسي">
         <a href="/">الرئيسية</a>
-        <a href="/faq.html">الأسئلة الشائعة</a>
+        <a href="/how-it-works.html">كيف يعمل</a>
+        <a href="/faq.html" aria-current="page">الأسئلة الشائعة</a>
         <a href="/safety.html">الأمان</a>
         <a href="/support.html">الدعم</a>
-        <a href="/privacy.html">الخصوصية</a>
-        <a href="/terms.html">الشروط</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
       </nav>
     </div>
   </header>
-  <div class="lang-switch">
-    <a href="/faq.html">العربية</a> | <a href="#" onclick="alert('English version coming soon');">English</a>
-  </div>
 
   <main class="container">
-    <div class="card">
-      <h1>❓ الأسئلة الشائعة</h1>
-      <p>
-        هنا توجد إجابات الأسئلة الأكثر شيوعاً حول استخدام سوقنا. إذا لم تجد ما تبحث عنه، <a href="mailto:payment@souqna.net">تواصل معنا</a>.
-      </p>
+    <article class="card">
+      <h1>الأسئلة الشائعة</h1>
+      <p>إجابات واضحة ومختصرة عن أكثر الأسئلة تداولاً حول استخدام سوقنا. إذا لم تجد ما تبحث عنه يمكنك <a href="/support.html#contact">التواصل معنا مباشرة</a>.</p>
 
       <h2>الحساب والتسجيل</h2>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          ما هو سوقنا؟
-        </div>
-        <div class="faq-answer">
-          سوقنا هي منصة إلكترونية سورية آمنة وموثوقة للبيع والشراء. تتيح للأفراد نشر الإعلانات والبحث عن المنتجات والخدمات والتواصل مع البائعين والمشترين. تعمل على الويب والهواتف الذكية.
-        </div>
+      <div class="faq-list">
+        <details open>
+          <summary>ما هو سوقنا؟</summary>
+          <div class="faq-answer">
+            سوقنا منصة إلكترونية سورية آمنة وموثوقة للبيع والشراء، تتيح للأفراد والشركات نشر الإعلانات والبحث عن السيارات والعقارات والموبايلات والأثاث والخدمات والوظائف والتواصل المباشر بين البائعين والمشترين عبر الموقع والتطبيق.
+          </div>
+        </details>
+        <details>
+          <summary>هل التسجيل في سوقنا مجاني؟</summary>
+          <div class="faq-answer">
+            نعم، إنشاء الحساب في سوقنا مجاني بالكامل دون أي رسوم خفية. يمكنك التسجيل خلال أقل من دقيقة واستخدام الحساب نفسه على الموقع وتطبيق الهاتف.
+          </div>
+        </details>
+        <details>
+          <summary>كيف أنشئ حساباً جديداً؟</summary>
+          <div class="faq-answer">
+            <ol>
+              <li>اضغط على <strong>«إنشاء حساب»</strong> من القائمة.</li>
+              <li>أدخل اسمك الكامل وبريدك الإلكتروني وكلمة مرور قوية.</li>
+              <li>أدخل رمز التحقق المرسل إلى بريدك الإلكتروني لتفعيل الحساب.</li>
+              <li>أكمل بيانات ملفك الشخصي وابدأ التصفح أو نشر الإعلانات.</li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>نسيت كلمة المرور، كيف أستعيدها؟</summary>
+          <div class="faq-answer">
+            من صفحة تسجيل الدخول اضغط على <strong>«نسيت كلمة المرور؟»</strong>، وأدخل بريدك الإلكتروني المسجّل لتصلك رسالة تحتوي على رمز إعادة التعيين وتختار كلمة مرور جديدة.
+          </div>
+        </details>
       </div>
 
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          هل التسجيل مجاني؟
-        </div>
-        <div class="faq-answer">
-          نعم! التسجيل على سوقنا مجاني تماماً. لا توجد رسوم خفية. كل ما عليك فعله هو إدخال بريدك الإلكتروني أو رقم هاتفك وإنشاء كلمة مرور قوية.
-        </div>
+      <h2>البيع ونشر الإعلانات</h2>
+      <div class="faq-list">
+        <details>
+          <summary>كيف أنشر إعلاناً على سوقنا؟</summary>
+          <div class="faq-answer">
+            <ol>
+              <li>سجّل الدخول إلى حسابك واضغط على <strong>«+ أضف إعلان»</strong>.</li>
+              <li>اختر القسم الرئيسي والقسم الفرعي المناسب.</li>
+              <li>أضف صوراً واضحة وحقيقية للغرض من عدة زوايا.</li>
+              <li>اكتب عنواناً واضحاً، ووصفاً دقيقاً، وحدد السعر والعملة والحالة والموقع.</li>
+              <li>راجع المعاينة ثم اضغط <strong>«نشر الإعلان»</strong>.</li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>هل هناك رسوم على نشر الإعلانات؟</summary>
+          <div class="faq-answer">
+            لا، نشر الإعلانات الأساسية على سوقنا مجاني تماماً.
+          </div>
+        </details>
+        <details>
+          <summary>كيف أختار صوراً تزيد من فرص البيع؟</summary>
+          <div class="faq-answer">
+            <ul>
+              <li>صوّر الغرض في إضاءة طبيعية جيدة ومن زوايا متعددة.</li>
+              <li>اجعل الصورة الأولى هي الأوضح لأنها تظهر كصورة الغلاف في نتائج البحث.</li>
+              <li>اعرض أي تفاصيل أو ملاحظات مهمة بوضوح لبناء ثقة المشتري.</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>كيف أعدّل إعلاناً أو أحذفه بعد نشره؟</summary>
+          <div class="faq-answer">
+            انتقل إلى <strong>«حسابي ← إعلاناتي»</strong>، واختر الإعلان المطلوب لتعديل بياناته أو تحديث صوره أو حذفه نهائياً.
+          </div>
+        </details>
       </div>
 
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أنشئ حساباً؟
-        </div>
-        <div class="faq-answer">
-          1. اضغط على "إنشاء حساب" أو "التسجيل"<br>
-          2. اختر التسجيل عبر البريد الإلكتروني أو الهاتف<br>
-          3. أدخل بياناتك والتحقق من الرمز المرسل إليك<br>
-          4. اختر كلمة مرور قوية<br>
-          5. أكمل ملفك الشخصي بإضافة اسمك وصورتك
-        </div>
+      <h2>الشراء والبحث والتصفية</h2>
+      <div class="faq-list">
+        <details>
+          <summary>كيف أبحث عن منتج معين بسرعة؟</summary>
+          <div class="faq-answer">
+            استخدم شريط البحث في أعلى الصفحة واكتب اسم الغرض (مثل «آيفون» أو «شقة في دمشق»)، أو تصفح الأقسام والأقسام الفرعية المنظمة في الصفحة الرئيسية وصفحة البحث.
+          </div>
+        </details>
+        <details>
+          <summary>كيف أستخدم الفلاتر لتضييق النتائج؟</summary>
+          <div class="faq-answer">
+            في صفحة البحث أو داخل أي قسم يمكنك التصفية حسب القسم والقسم الفرعي، والسعر والعملة، والحالة (جديد أو مستعمل)، والموقع الجغرافي، إضافةً إلى الخصائص الخاصة بكل قسم.
+          </div>
+        </details>
+        <details>
+          <summary>كيف أحفظ الإعلانات للعودة إليها لاحقاً؟</summary>
+          <div class="faq-answer">
+            اضغط على رمز القلب الموجود على أي إعلان لحفظه في <strong>«المفضلة»</strong> والوصول إليه بسهولة من الموقع أو التطبيق.
+          </div>
+        </details>
       </div>
 
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أسجل الدخول؟
-        </div>
-        <div class="faq-answer">
-          اضغط على "تسجيل الدخول" وأدخل بريدك الإلكتروني أو رقم هاتفك وكلمة المرور. إذا نسيت كلمة المرور، اضغط على "نسيت كلمة المرور؟" لإعادة تعيينها.
-        </div>
+      <h2>الرسائل والأمان وحذف الحساب</h2>
+      <div class="faq-list">
+        <details>
+          <summary>كيف أتواصل مع البائع؟</summary>
+          <div class="faq-answer">
+            افتح صفحة الإعلان واضغط على <strong>«مراسلة البائع»</strong> لبدء محادثة مباشرة وآمنة داخل سوقنا، أو استخدم زر إظهار رقم الهاتف إذا أضافه البائع.
+          </div>
+        </details>
+        <details>
+          <summary>ماذا أفعل إذا واجهت إعلاناً مشبوهاً أو محاولة احتيال؟</summary>
+          <div class="faq-answer">
+            أوقف التواصل فوراً، واضغط على زر <strong>«الإبلاغ عن الإعلان»</strong>، ويمكنك مراسلتنا على <a href="mailto:payment@souqna.net">payment@souqna.net</a> مع تفاصيل المحادثة أو الإعلان. كما ننصح بقراءة <a href="/safety.html">نصائح الأمان</a>.
+          </div>
+        </details>
+        <details>
+          <summary>كيف أحذف حسابي وبياناتي؟</summary>
+          <div class="faq-answer">
+            يمكنك حذف حسابك مباشرة من <strong>«حسابي ← الإعدادات ← حذف الحساب»</strong>، أو الاطلاع على التعليمات الكاملة في صفحة <a href="/data-deletion.html">حذف الحساب والبيانات</a>.
+          </div>
+        </details>
       </div>
 
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          نسيت كلمة المرور، ماذا أفعل؟
-        </div>
-        <div class="faq-answer">
-          1. اذهب إلى صفحة تسجيل الدخول<br>
-          2. اضغط على "نسيت كلمة المرور؟"<br>
-          3. أدخل بريدك الإلكتروني أو رقمك<br>
-          4. ستتلقى رابطاً أو رمزاً لإعادة تعيين كلمة المرور<br>
-          5. أنشئ كلمة مرور جديدة قوية
-        </div>
+      <div class="help-box">
+        <p><strong>لم تجد إجابة لسؤالك؟</strong></p>
+        <p>فريق الدعم جاهز لمساعدتك عبر صفحة <a href="/support.html#contact">الدعم وتواصل معنا</a> أو البريد <a href="mailto:payment@souqna.net">payment@souqna.net</a>.</p>
       </div>
-
-      <h2>البيع</h2>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أنشر إعلاناً؟
-        </div>
-        <div class="faq-answer">
-          1. تأكد من تسجيل دخولك<br>
-          2. اضغط على "+ أضف إعلاناً"<br>
-          3. اختر الفئة والفئة الفرعية<br>
-          4. أضف صوراً واضحة (أمامي، خلفي، وقريبة)<br>
-          5. أدخل العنوان والوصف والسعر والحالة والموقع<br>
-          6. اضغط "نشر الإعلان"
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          هل يوجد رسوم لنشر الإعلانات؟
-        </div>
-        <div class="faq-answer">
-          لا، النشر مجاني تماماً. يمكنك نشر عدد غير محدود من الإعلانات دون أي رسوم.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أختار الصور الجيدة للإعلان؟
-        </div>
-        <div class="faq-answer">
-          - التقط صوراً واضحة في ضوء جيد<br>
-          - استخدم صور من زوايا مختلفة<br>
-          - أول صورة هي الأهم (الصورة المصغرة الظاهرة)<br>
-          - تجنب الصور الباهتة أو المائلة<br>
-          - أضف صور قريبة لتفاصيل مهمة<br>
-          - الصور الحقيقية أفضل من الصور المتخيلة
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أعدل إعلاناً بعد نشره؟
-        </div>
-        <div class="faq-answer">
-          1. اذهب إلى "ملفي الشخصي"<br>
-          2. اختر "إعلاناتي"<br>
-          3. اختر الإعلان الذي تريد تعديله<br>
-          4. اضغط على رمز التعديل (قلم) أو "تعديل"<br>
-          5. غيّر ما تريد وحفظ التغييرات
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أحذف إعلاناً؟
-        </div>
-        <div class="faq-answer">
-          1. اذهب إلى "ملفي الشخصي"<br>
-          2. اختر "إعلاناتي"<br>
-          3. اختر الإعلان الذي تريد حذفه<br>
-          4. اضغط على رمز الحذف (سلة) أو "حذف"<br>
-          5. أكد الحذف
-        </div>
-      </div>
-
-      <h2>الشراء والبحث</h2>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أبحث عن منتج معين؟
-        </div>
-        <div class="faq-answer">
-          استخدم شريط البحث وأدخل اسم المنتج (مثل "آيفون" أو "سيارة"). يمكنك أيضاً استخدام الفلاتر لتحديد السعر والموقع والحالة.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أفلتر النتائج؟
-        </div>
-        <div class="faq-answer">
-          بعد البحث أو فتح فئة، استخدم الفلاتر على اليسار (أو أسفل على الهاتف) للتصفية حسب:<br>
-          - السعر (حد أدنى وأقصى)<br>
-          - الموقع والمدينة<br>
-          - الحالة (جديد/مستعمل)<br>
-          - المسافة
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أحفظ الإعلانات المفضلة؟
-        </div>
-        <div class="faq-answer">
-          اضغط على قلب ❤️ على الإعلان لحفظه. يمكنك العثور على جميع المفضلة لديك في "المفضلة" من القائمة الرئيسية.
-        </div>
-      </div>
-
-      <h2>الرسائل والتواصل</h2>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أتواصل مع البائع أو المشتري؟
-        </div>
-        <div class="faq-answer">
-          1. اذهب إلى الإعلان<br>
-          2. اضغط على "تواصل مع البائع"<br>
-          3. ستنتقل إلى محادثة آمنة<br>
-          4. اكتب رسالتك واضغط "إرسال"<br>
-          استخدم فقط نظام الرسائل للتواصل الأولي
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          أين أجد رسائلي؟
-        </div>
-        <div class="faq-answer">
-          اضغط على "رسائلي" أو "الرسائل" من القائمة الرئيسية. ستجد جميع محادثاتك مع المشترين والبائعين الآخرين.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          هل الرسائل آمنة؟
-        </div>
-        <div class="faq-answer">
-          نعم، جميع الرسائل مشفرة وآمنة. لا يمكن لأحد آخر قراءة رسائلك الخاصة. لكن تجنب مشاركة معلومات حساسة جداً مثل أرقام الحسابات البنكية.
-        </div>
-      </div>
-
-      <h2>الأمان والخصوصية</h2>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أحافظ على أماني؟
-        </div>
-        <div class="faq-answer">
-          - استخدم كلمة مرور قوية وفريدة<br>
-          - لا تشارك كلمة المرور مع أحد<br>
-          - التقابل في مكان عام آمن<br>
-          - افحص المنتج قبل الدفع<br>
-          - لا تدفع بالكامل مقدماً<br>
-          - ثق بحدسك - إذا شعرت بعدم الارتياح، توقف
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          ما الذي يجب أن أفعله إذا واجهت احتيالاً؟
-        </div>
-        <div class="faq-answer">
-          1. توقف عن التواصل فوراً<br>
-          2. استخدم زر "الإبلاغ" على الإعلان<br>
-          3. حفظ لقطات شاشة للرسائل المريبة<br>
-          4. تواصل معنا عبر <a href="mailto:payment@souqna.net">payment@souqna.net</a><br>
-          5. إذا كان هناك احتيال مالي، بلغ الجهات المختصة
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أحذف حسابي؟
-        </div>
-        <div class="faq-answer">
-          1. اضغط على "ملفي الشخصي"<br>
-          2. اختر "الإعدادات"<br>
-          3. ابحث عن "حذف الحساب"<br>
-          4. اتبع الخطوات المطلوبة<br>
-          ملاحظة: حذف الحساب دائم ولا يمكن التراجع عنه
-        </div>
-      </div>
-
-      <h2>الفني والتطبيق</h2>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أحمل تطبيق سوقنا؟
-        </div>
-        <div class="faq-answer">
-          البحث عن "سوقنا" في:<br>
-          - Google Play (للأندرويد)<br>
-          - App Store (للآيفون)<br>
-          أو زيارة <a href="https://www.souqna.net">www.souqna.net</a> من هاتفك
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          ما الفرق بين الويب والتطبيق؟
-        </div>
-        <div class="faq-answer">
-          كلاهما متطابق تقريباً. التطبيق قد يكون أسرع قليلاً ويعطيك إشعارات أفضل. الويب يعمل في أي متصفح وليس بحاجة لتنزيل.
-        </div>
-      </div>
-
-      <h2>الدعم والمساعدة</h2>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          كيف أتواصل مع خدمة العملاء؟
-        </div>
-        <div class="faq-answer">
-          أرسل رسالة إلى <a href="mailto:payment@souqna.net">payment@souqna.net</a> وصف مشكلتك أو سؤالك بوضوح. سنرد عليك في أقرب وقت.
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <div class="faq-question" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-          هل هناك طرق أخرى للمساعدة؟
-        </div>
-        <div class="faq-answer">
-          نعم، يمكنك:<br>
-          - قراءة <a href="/safety.html">نصائح الأمان</a><br>
-          - قراءة <a href="/how-it-works.html">كيف يعمل سوقنا</a><br>
-          - مراجعة <a href="/terms.html">شروط الاستخدام</a><br>
-          - مراجعة <a href="/privacy.html">سياسة الخصوصية</a>
-        </div>
-      </div>
-
-      <div style="margin-top: 40px; padding: 24px; background: var(--gray-50); border-radius: 8px; text-align: center;">
-        <p><strong>لم تجد إجابتك؟</strong></p>
-        <p><a href="mailto:payment@souqna.net">تواصل معنا مباشرة</a> - سعداء بمساعدتك!</p>
-      </div>
-    </div>
+    </article>
   </main>
 
-  <script>
-    // Auto-expand first item for better UX
-    document.addEventListener('DOMContentLoaded', function() {
-      const firstQuestion = document.querySelector('.faq-question');
-      if (firstQuestion) {
-        firstQuestion.classList.add('open');
-        firstQuestion.nextElementSibling.classList.add('open');
-      }
-    });
-  </script>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>© سوقنا. جميع الحقوق محفوظة.</span>
+      <div class="site-footer__links">
+        <a href="/safety.html">الأمان</a>
+        <a href="/faq.html">الأسئلة الشائعة</a>
+        <a href="/how-it-works.html">كيف يعمل</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
+        <a href="/support.html">الدعم</a>
+        <a href="/data-deletion.html">حذف بياناتي</a>
+        <a href="/support.html#contact">تواصل معنا</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

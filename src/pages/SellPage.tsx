@@ -15,7 +15,6 @@ import {
 } from '@/lib/api/products';
 import {errorMessage} from '@/lib/api/errorMessages';
 import {classifySaveError, type SaveFailure} from '@/lib/api/saveError';
-import {localizedField} from '@/lib/i18n';
 import {
   SUPPORTED_CURRENCIES,
   formatPrice,
@@ -38,6 +37,7 @@ import {
 import {PasswordInput} from '@/components/ui/PasswordInput';
 import {ImportCallout} from '@/components/ImportCallout';
 import {LocationPicker} from '@/components/location/LocationPicker';
+import {CategoryTabs} from '@/components/category/CategoryTabs';
 import {
   STEP,
   stepAfter,
@@ -573,47 +573,33 @@ const SellPage = () => {
         {/* Step 1 — category */}
         {step === 0 ? (
           <div className="stack">
-            <Field
-              label={t('sell.chooseCategory')}
-              htmlFor="sell-category"
-              error={errorText('categoryID')}
-              required>
-              <Select
-                id="sell-category"
-                value={form.categoryID}
-                onChange={event => {
-                  update('categoryID', event.target.value);
-                  update('subCategoryID', '');
-                  // Attribute values belong to the previous category's fields.
-                  update('customFields', {});
-                }}>
-                <option value="">—</option>
-                {categories.map(category => (
-                  <option key={category.id} value={category.id}>
-                    {localizedField(category, 'name', i18n.language)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            <p className="field__hint">{t('categories.selectCategoryHint')}</p>
 
-            {form.categoryID && subCategories.length ? (
-              <Field
-                label={t('sell.chooseSubCategory')}
-                htmlFor="sell-subcategory"
-                error={errorText('subCategoryID')}
-                required>
-                <Select
-                  id="sell-subcategory"
-                  value={form.subCategoryID}
-                  onChange={event => update('subCategoryID', event.target.value)}>
-                  <option value="">—</option>
-                  {subCategories.map(subCategory => (
-                    <option key={subCategory.id} value={subCategory.id}>
-                      {localizedField(subCategory, 'name', i18n.language)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+            <CategoryTabs
+              categories={categories}
+              activeCategoryId={form.categoryID || undefined}
+              activeSubCategoryId={form.subCategoryID || undefined}
+              subCategories={subCategories}
+              hideAllSubOption
+              onSelectCategory={nextId => {
+                update('categoryID', nextId ?? '');
+                update('subCategoryID', '');
+                // Attribute values belong to the previous category's fields.
+                update('customFields', {});
+              }}
+              onSelectSubCategory={nextSubId => update('subCategoryID', nextSubId ?? '')}
+            />
+
+            {errorText('categoryID') ? (
+              <span className="field__error" role="alert">
+                {errorText('categoryID')}
+              </span>
+            ) : null}
+
+            {errorText('subCategoryID') ? (
+              <span className="field__error" role="alert">
+                {errorText('subCategoryID')}
+              </span>
             ) : null}
           </div>
         ) : null}

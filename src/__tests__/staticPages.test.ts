@@ -6,9 +6,26 @@ import {describe, expect, it} from 'vitest';
 const dir = path.resolve(__dirname, '../../public');
 const pages = readdirSync(dir).filter(f => f.endsWith('.html'));
 
+const ARABIC_LEGAL_PAGES = [
+  'safety.html',
+  'faq.html',
+  'how-it-works.html',
+  'privacy.html',
+  'terms.html',
+  'support.html',
+  'data-deletion.html',
+  'delete-account.html',
+];
+
 describe('static pages', () => {
   it('found the legal pages', () => {
-    expect(pages).toEqual(expect.arrayContaining(['safety.html', 'privacy.html', 'terms.html', 'faq.html', 'support.html']));
+    expect(pages).toEqual(expect.arrayContaining(ARABIC_LEGAL_PAGES));
+  });
+
+  it.each(ARABIC_LEGAL_PAGES)('%s is in Arabic and RTL', page => {
+    const html = readFileSync(path.join(dir, page), 'utf8');
+    expect(html).toContain('<html lang="ar" dir="rtl">');
+    expect(html).toContain('الرئيسية');
   });
 
   it.each(pages)('%s has the site header linking home and keeps its language/direction', page => {

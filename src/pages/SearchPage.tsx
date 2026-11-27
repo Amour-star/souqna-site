@@ -1,13 +1,23 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useState, type FormEvent} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {useSeo} from '@/hooks/useSeo';
-import {useSearchFilters, rememberSearch} from '@/hooks/useSearchFilters';
+import {MetaTags} from '@/components/seo/MetaTags';
+import {useCategories, useSubCategories} from '@/hooks/useCategories';
+import {
+  clearRecentSearches,
+  readRecentSearches,
+  rememberSearch,
+  removeRecentSearch,
+  useSearchFilters,
+} from '@/hooks/useSearchFilters';
 import {useProductSearch} from '@/hooks/useProductSearch';
 import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {Filters} from '@/components/listing/Filters';
 import {ListingGrid, ListingGridSkeleton} from '@/components/listing/ListingCard';
-import {Button, EmptyState, ErrorState, Select} from '@/components/ui';
+import {CategoryTabs} from '@/components/category/CategoryTabs';
+import {ActiveFiltersBar} from '@/components/category/ActiveFiltersBar';
+import {Button, EmptyState, ErrorState, Select, Skeleton} from '@/components/ui';
+import {countActiveFilters} from '@/lib/categories';
 import {PAGE_SIZE} from '@/lib/config';
 import type {SortOption} from '@/types';
 
@@ -19,37 +29,153 @@ const SORT_OPTIONS: {value: SortOption; labelKey: string}[] = [
 ];
 
 const SearchPage = () => {
-  const {t} = useTranslation();
+  const {t, i18n} = useTranslation();
   const [searchParams] = useSearchParams();
+  const {categories, isLoading: categoriesLoading} = useCategories();
   const {filters, setFilters, clearFilters} = useSearchFilters();
+  const {subCategories, isLoading: subCategoriesLoading} = useSubCategories(filters.categoryID);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // The term is debounced so typing in the header does not fire a request per
-  // keystroke; the URL is still the single source of truth.
+  const term = searchParams.get('q') ?? '';
+  const [queryInput, setQueryInput] = useState(term);
+  const [recentSearches, setRecentSearches] = useState<string[]>(() =>
+    readRecentSearches(),
+  );
+
+  // The term is debounced so typing does not fire a request per keystroke;
+  // the URL stays the single source of truth.
   const debouncedTerm = useDebouncedValue(filters.q ?? '', 350);
   const query = useProductSearch({...filters, q: debouncedTerm || undefined});
 
-  const term = searchParams.get('q') ?? '';
   useEffect(() => {
-    if (term) rememberSearch(term);
+    setQueryInput(term);
+    if (term.trim()) {
+      setRecentSearches(rememberSearch(term));
+    }
   }, [term]);
+
+  const handleSearchSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const trimmed = queryInput.trim();
+    if (trimmed) {
+      setRecentSearches(rememberSearch(trimmed));
+      setFilters({...filters, q: trimmed, page: 1});
+    } else {
+      setFilters({...filters, q: undefined, page: 1});
+    }
+  };
+
+  const handleSelectHistory = (savedQuery: string) => {
+    setQueryInput(savedQuery);
+    setRecentSearches(rememberSearch(savedQuery));
+    setFilters({...filters, q: savedQuery, page: 1});
+  };
+
+  const handleRemoveHistory = (savedQuery: string) => {
+    setRecentSearches(removeRecentSearch(savedQuery));
+  };
+
+  const handleClearHistory = () => {
+    setRecentSearches(clearRecentSearches());
+  };
+
+  const activeCount = countActiveFilters(filters);
 
   const total = query.data?.totalRecords ?? 0;
   const results = query.data?.data ?? [];
   const page = filters.page ?? 1;
   const totalPages = Math.max(1, Math.ceil(total / (filters.pageSize ?? PAGE_SIZE)));
 
-  useSeo({
-    title: term ? `${term} — ${t('search.title')}` : t('search.title'),
-    description: t('home.heroSubtitle'),
-    canonicalPath: '/search',
-    // Filtered permutations are not useful to index; the plain search page is.
-    noIndex: Boolean(searchParams.toString()),
-  });
-
   return (
     <div className="container page">
+      <MetaTags
+        title={term ? `${term} — ${t('search.title')}` : t('search.title')}
+        description={t('home.heroSubtitle')}
+        canonicalPath="/search"
+        language={i18n.language}
+        noIndex={Boolean(searchParams.toString())}
+      />
       <h1 className="sr-only">{t('search.title')}</h1>
+
+      <section className="search-box" aria-label={t('common.searchLabel')}>
+        <form className="search-box__form" role="search" onSubmit={handleSearchSubmit}>
+          <label className="sr-only" htmlFor="search-page-input">
+            {t('common.searchLabel')}
+          </label>
+          <input
+            id="search-page-input"
+            className="input search-box__input"
+            type="search"
+            value={queryInput}
+            placeholder={t('home.searchPlaceholder')}
+            onChange={event => setQueryInput(event.target.value)}
+          />
+          <Button type="submit" variant="primary" className="search-box__submit">
+            {t('home.searchButton')}
+          </Button>
+        </form>
+
+        {recentSearches.length > 0 ? (
+          <div className="search-history" aria-label={t('search.recentSearches')}>
+            <span className="search-history__label">{t('search.recentSearches')}:</span>
+            <ul className="search-history__list">
+              {recentSearches.map(item => {
+                const isActive =
+                  term.trim().toLocaleLowerCase() === item.toLocaleLowerCase();
+                return (
+                  <li
+                    key={item}
+                    className={`search-history__item${isActive ? ' search-history__item--active' : ''}`}>
+                    <button
+                      type="button"
+                      className="search-history__tag"
+                      aria-pressed={isActive}
+                      onClick={() => handleSelectHistory(item)}>
+                      <span aria-hidden="true">↺</span>
+                      <span>{item}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="search-history__remove"
+                      aria-label={t('search.removeRecent', {term: item})}
+                      onClick={() => handleRemoveHistory(item)}>
+                      ×
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <button
+              type="button"
+              className="search-history__clear"
+              onClick={handleClearHistory}>
+              {t('search.clearRecent')}
+            </button>
+          </div>
+        ) : null}
+      </section>
+
+      <CategoryTabs
+        categories={categories}
+        activeCategoryId={filters.categoryID}
+        activeSubCategoryId={filters.subCategoryID}
+        subCategories={subCategories}
+        isLoading={categoriesLoading}
+        subCategoriesLoading={subCategoriesLoading}
+        allTabLabel={t('search.allCategories')}
+        onSelectCategory={nextCatId =>
+          setFilters({
+            ...filters,
+            categoryID: nextCatId,
+            subCategoryID: undefined,
+            attrs: undefined,
+            page: 1,
+          })
+        }
+        onSelectSubCategory={nextSubId =>
+          setFilters({...filters, subCategoryID: nextSubId, page: 1})
+        }
+      />
 
       <div className="search-layout">
         <div>
@@ -60,7 +186,11 @@ const SearchPage = () => {
             aria-expanded={filtersOpen}
             aria-controls="filters-panel"
             onClick={() => setFiltersOpen(open => !open)}>
-            {filtersOpen ? t('search.hideFilters') : t('search.showFilters')}
+            {filtersOpen
+              ? t('search.hideFilters')
+              : activeCount > 0
+                ? t('search.filterCount', {count: activeCount})
+                : t('search.showFilters')}
           </Button>
 
           <div
@@ -71,11 +201,24 @@ const SearchPage = () => {
         </div>
 
         <div>
+          <ActiveFiltersBar
+            filters={filters}
+            categories={categories}
+            subCategories={subCategories}
+            onChange={setFilters}
+            onClearAll={clearFilters}
+          />
+
           <div className="search-toolbar">
-            <p className="search-toolbar__count" aria-live="polite">
-              {query.isLoading
-                ? t('search.searching')
-                : t('search.resultsCount', {count: total})}
+            <p className="search-toolbar__count" aria-live="polite" aria-busy={query.isLoading}>
+              {query.isLoading ? (
+                <span className="search-toolbar__count-skeleton">
+                  <Skeleton width={128} height={18} />
+                  <span className="sr-only">{t('search.searching')}</span>
+                </span>
+              ) : (
+                t('search.resultsCount', {count: total})
+              )}
             </p>
 
             <div className="search-toolbar__controls">
@@ -103,7 +246,11 @@ const SearchPage = () => {
             <ListingGridSkeleton count={12} />
           ) : results.length ? (
             <>
-              <ListingGrid products={results} />
+              <ListingGrid
+                products={results}
+                animate
+                animationKey={searchParams.toString() || 'default'}
+              />
 
               {totalPages > 1 ? (
                 <nav className="pagination" aria-label={t('search.title')}>

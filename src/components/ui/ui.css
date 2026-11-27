@@ -141,9 +141,9 @@
 .skeleton {
   background: linear-gradient(
     90deg,
-    var(--surface-muted) 25%,
-    var(--border) 37%,
-    var(--surface-muted) 63%
+    var(--border) 25%,
+    var(--surface-muted) 37%,
+    var(--border) 63%
   );
   background-size: 400% 100%;
   animation: skeleton-shimmer 1.4s ease infinite;
@@ -152,6 +152,12 @@
 @keyframes skeleton-shimmer {
   0% { background-position: 100% 50%; }
   100% { background-position: 0 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: var(--border);
+  }
 }
 
 .state {
@@ -201,6 +207,9 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   padding: var(--space-4);
+}
+.modal--lg {
+  width: min(740px, 100%);
 }
 @media (min-width: 600px) {
   .modal { padding: var(--space-5); }

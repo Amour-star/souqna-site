@@ -1,14 +1,21 @@
-import {useParams} from 'react-router-dom';
+import {useEffect, useMemo, useState} from 'react';
+import {useNavigate, useParams, useSearchParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {useSeo} from '@/hooks/useSeo';
+import {MetaTags} from '@/components/seo/MetaTags';
 import {useCategories, useSubCategories} from '@/hooks/useCategories';
 import {useProductSearch} from '@/hooks/useProductSearch';
 import {useSearchFilters} from '@/hooks/useSearchFilters';
 import {Filters} from '@/components/listing/Filters';
 import {ListingGrid, ListingGridSkeleton} from '@/components/listing/ListingCard';
-import {Button, EmptyState, ErrorState, Select} from '@/components/ui';
+import {CategoryTabs} from '@/components/category/CategoryTabs';
+import {ActiveFiltersBar} from '@/components/category/ActiveFiltersBar';
+import {Button, EmptyState, ErrorState, Select, Skeleton} from '@/components/ui';
 import {localizedField} from '@/lib/i18n';
-import {PAGE_SIZE, SITE_URL} from '@/lib/config';
+import {countActiveFilters} from '@/lib/categories';
+import {mediaUrl} from '@/lib/format';
+import {PAGE_SIZE} from '@/lib/config';
+import {recordBrowsedCategory} from '@/lib/browsingHistory';
+import {buildCategoryMeta} from '@/lib/seoMeta';
 import type {SortOption} from '@/types';
 
 /**
@@ -17,9 +24,12 @@ import type {SortOption} from '@/types';
  */
 const CategoryPage = () => {
   const {t, i18n} = useTranslation();
+  const navigate = useNavigate();
   const {categoryId, subCategoryId} = useParams();
-  const {categories} = useCategories();
-  const {subCategories} = useSubCategories(categoryId);
+  const [searchParams] = useSearchParams();
+  const {categories, isLoading: categoriesLoading} = useCategories();
+  const {subCategories, isLoading: subCategoriesLoading} = useSubCategories(categoryId);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const {filters, setFilters, clearFilters} = useSearchFilters({
     categoryID: categoryId,
@@ -27,8 +37,16 @@ const CategoryPage = () => {
   });
   const query = useProductSearch(filters);
 
-  const category = categories.find(entry => entry.id === categoryId);
-  const subCategory = subCategories.find(entry => entry.id === subCategoryId);
+  const activeSubId = subCategoryId ?? filters.subCategoryID;
+
+  useEffect(() => {
+    if (categoryId) {
+      recordBrowsedCategory(categoryId, activeSubId);
+    }
+  }, [categoryId, activeSubId]);
+
+  const category = categories.find(entry => String(entry.id) === String(categoryId ?? ''));
+  const subCategory = subCategories.find(entry => String(entry.id) === String(activeSubId ?? ''));
   const categoryName = category ? localizedField(category, 'name', i18n.language) : '';
   const subCategoryName = subCategory
     ? localizedField(subCategory, 'name', i18n.language)
@@ -38,77 +56,145 @@ const CategoryPage = () => {
   const total = query.data?.totalRecords ?? 0;
   const page = filters.page ?? 1;
   const totalPages = Math.max(1, Math.ceil(total / (filters.pageSize ?? PAGE_SIZE)));
+  const activeCount = countActiveFilters(filters, {ignoreCategory: true});
 
-  useSeo({
-    title: `${heading} في سوريا`,
-    description: `تصفح إعلانات ${heading} في سوريا على سوقنا. قارن الأسعار وتواصل مع البائعين مباشرة.`,
-    canonicalPath: subCategoryId
-      ? `/category/${categoryId}/${subCategoryId}`
-      : `/category/${categoryId}`,
-    structuredData: category
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            {'@type': 'ListItem', position: 1, name: 'Souqna', item: SITE_URL},
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: categoryName,
-              item: `${SITE_URL}/category/${categoryId}`,
-            },
-            ...(subCategoryName
-              ? [
-                  {
-                    '@type': 'ListItem',
-                    position: 3,
-                    name: subCategoryName,
-                    item: `${SITE_URL}/category/${categoryId}/${subCategoryId}`,
-                  },
-                ]
-              : []),
-          ],
-        }
-      : null,
-  });
+  /** Navigates cleanly between canonical category/subcategory URLs while preserving active filters. */
+  const navigateTaxonomy = (nextCatId: string | undefined, nextSubId: string | undefined) => {
+    const preserved = new URLSearchParams(searchParams);
+    preserved.delete('category');
+    preserved.delete('subcategory');
+    preserved.delete('page');
+
+    const categoryChanged = String(nextCatId ?? '') !== String(categoryId ?? '');
+    if (categoryChanged) {
+      Array.from(preserved.keys()).forEach(key => {
+        if (key.startsWith('attr.')) preserved.delete(key);
+      });
+    }
+
+    const qs = preserved.toString();
+    const suffix = qs ? `?${qs}` : '';
+
+    if (!nextCatId) {
+      navigate(`/search${suffix}`);
+      return;
+    }
+    if (nextSubId) {
+      navigate(`/category/${nextCatId}/${nextSubId}${suffix}`);
+      return;
+    }
+    navigate(`/category/${nextCatId}${suffix}`);
+  };
+
+  const handleClearAll = () => {
+    if (subCategoryId && categoryId) {
+      const term = searchParams.get('q');
+      navigate(`/category/${categoryId}${term ? `?q=${encodeURIComponent(term)}` : ''}`);
+      return;
+    }
+    clearFilters();
+  };
+
+  const categoryMeta = useMemo(
+    () =>
+      buildCategoryMeta({
+        categoryId,
+        subCategoryId: activeSubId,
+        categoryName,
+        subCategoryName,
+        totalCount: total > 0 ? total : undefined,
+        image: mediaUrl(subCategory?.image) ?? mediaUrl(category?.image),
+        language: i18n.language,
+      }),
+    [
+      categoryId,
+      activeSubId,
+      categoryName,
+      subCategoryName,
+      total,
+      subCategory?.image,
+      category?.image,
+      i18n.language,
+    ],
+  );
+
+  const headingLoading =
+    (categoriesLoading && !categoryName) ||
+    (Boolean(subCategoryId) && subCategoriesLoading && !subCategoryName && !categoryName);
 
   return (
     <div className="container page">
-      <h1>{heading}</h1>
-
-      {subCategories.length ? (
-        <div className="row-wrap" style={{marginBottom: 'var(--space-4)'}}>
-          {subCategories.map(entry => (
-            <button
-              key={entry.id}
-              type="button"
-              className="chip"
-              aria-pressed={filters.subCategoryID === entry.id}
-              onClick={() =>
-                setFilters({
-                  ...filters,
-                  subCategoryID:
-                    filters.subCategoryID === entry.id ? undefined : entry.id,
-                  page: 1,
-                })
-              }>
-              {localizedField(entry, 'name', i18n.language)}
-            </button>
-          ))}
+      <MetaTags {...categoryMeta} />
+      {headingLoading ? (
+        <div className="page-skeleton__heading" role="status" aria-busy="true">
+          <Skeleton width={220} height={32} />
+          <span className="sr-only">{t('common.loading')}</span>
         </div>
-      ) : null}
+      ) : (
+        <h1>{heading}</h1>
+      )}
+
+      <CategoryTabs
+        categories={categories}
+        activeCategoryId={categoryId}
+        activeSubCategoryId={activeSubId}
+        subCategories={subCategories}
+        isLoading={categoriesLoading}
+        subCategoriesLoading={subCategoriesLoading}
+        allTabLabel={t('search.allCategories')}
+        onSelectCategory={nextCatId => navigateTaxonomy(nextCatId, undefined)}
+        onSelectSubCategory={nextSubId => navigateTaxonomy(categoryId, nextSubId)}
+      />
 
       <div className="search-layout">
-        <div className="filters-panel">
-          <Filters value={filters} onChange={setFilters} onClear={clearFilters} />
+        <div>
+          <Button
+            className="filters-toggle"
+            variant="secondary"
+            block
+            aria-expanded={filtersOpen}
+            aria-controls="category-filters-panel"
+            onClick={() => setFiltersOpen(open => !open)}>
+            {filtersOpen
+              ? t('search.hideFilters')
+              : activeCount > 0
+                ? t('search.filterCount', {count: activeCount})
+                : t('search.showFilters')}
+          </Button>
+
+          <div
+            id="category-filters-panel"
+            className={`filters-panel${filtersOpen ? ' filters-panel--open' : ''}`}>
+            <Filters
+              value={filters}
+              onChange={setFilters}
+              onClear={handleClearAll}
+              onSelectCategory={navigateTaxonomy}
+            />
+          </div>
         </div>
 
         <div>
+          <ActiveFiltersBar
+            filters={filters}
+            categories={categories}
+            subCategories={subCategories}
+            lockCategory
+            onChange={setFilters}
+            onClearAll={handleClearAll}
+            onRemoveSubCategory={() => navigateTaxonomy(categoryId, undefined)}
+          />
+
           <div className="search-toolbar">
-            <p className="search-toolbar__count" aria-live="polite">
-              {query.isLoading
-                ? t('search.searching')
-                : t('search.resultsCount', {count: total})}
+            <p className="search-toolbar__count" aria-live="polite" aria-busy={query.isLoading}>
+              {query.isLoading ? (
+                <span className="search-toolbar__count-skeleton">
+                  <Skeleton width={128} height={18} />
+                  <span className="sr-only">{t('search.searching')}</span>
+                </span>
+              ) : (
+                t('search.resultsCount', {count: total})
+              )}
             </p>
             <div className="search-toolbar__controls">
               <label className="sr-only" htmlFor="category-sort">
@@ -154,7 +240,18 @@ const CategoryPage = () => {
               ) : null}
             </>
           ) : (
-            <EmptyState icon="📭" title={t('search.emptyTitle')} body={t('search.emptyBody')} />
+            <EmptyState
+              icon="📭"
+              title={t('search.emptyTitle')}
+              body={t('search.emptyBody')}
+              action={
+                activeCount > 0 ? (
+                  <Button variant="secondary" onClick={handleClearAll}>
+                    {t('search.clearFilters')}
+                  </Button>
+                ) : undefined
+              }
+            />
           )}
         </div>
       </div>

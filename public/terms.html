@@ -1,77 +1,230 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Terms of Service – Souqna</title>
-  <meta name="description" content="Souqna terms of service for app package com.souqnaapp, including marketplace rules, user responsibilities, and legal terms." />
+  <title>شروط الاستخدام | سوقنا</title>
+  <meta name="description" content="شروط الاستخدام لمنصة وتطبيق سوقنا (com.souqnaapp)، وتشمل قواعد السوق ومسؤوليات المستخدمين والمحتوى المحظور والأحكام القانونية." />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
   <style>
-    :root { --brand:#008e91; --gray-50:#f8fafc; --gray-200:#e2e8f0; --gray-700:#334155; --white:#fff; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Ubuntu,sans-serif; background:var(--gray-50); color:#0f172a; }
-    .wrap { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
-    .card { background:var(--white); border:1px solid var(--gray-200); border-radius:12px; padding:24px; }
-    h1 { margin-top:0; color:var(--brand); }
-    h2 { color:#006f72; margin-top:24px; }
-    p, li { color:var(--gray-700); line-height:1.7; }
-    a { color:var(--brand); }
-  
-    .site-header { background: var(--white, #fff); border-bottom: 1px solid var(--gray-200, #e2e8f0); }
-    .site-header__inner { max-width: 900px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .site-header__brand { font-weight: 700; font-size: 1.25rem; color: var(--brand, #008e91); text-decoration: none; }
-    .site-header nav { display: flex; gap: 16px; flex-wrap: wrap; margin-inline-start: auto; }
-    .site-header nav a { color: var(--gray-700, #334155); text-decoration: none; font-size: .95rem; }
-    .site-header nav a:hover { color: var(--brand, #008e91); }
+    :root {
+      --brand: #008e91;
+      --brand-dark: #006f72;
+      --brand-soft: #e6f4f4;
+      --bg: #f6f8f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      font-size: 16px;
+    }
+    a { color: var(--brand-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .site-header__inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .site-header__brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+    .site-header__brand:hover { text-decoration: none; }
+    .site-header__brand img { width: 30px; height: 30px; border-radius: 50%; }
+    .site-header nav {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-inline-start: auto;
+    }
+    .site-header nav a {
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .site-header nav a:hover,
+    .site-header nav a[aria-current="page"] {
+      color: var(--brand-dark);
+      font-weight: 600;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 36px 20px 56px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+    }
+    @media (max-width: 600px) { .card { padding: 22px 18px; } }
+    h1 { margin: 0 0 12px; color: var(--text); font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); line-height: 1.4; }
+    h2 {
+      margin: 28px 0 10px;
+      color: var(--brand-dark);
+      font-size: 1.2rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    p, li { color: var(--text-muted); }
+    ul { padding-inline-start: 22px; margin: 10px 0; }
+    li { margin-bottom: 8px; }
+    .lead-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      border-radius: 10px;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+    .closing {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 20px;
+      margin-top: 40px;
+    }
+    .site-footer__inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .site-footer__links { display: flex; flex-wrap: wrap; gap: 14px; }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="site-header__inner">
-      <a class="site-header__brand" href="/">Souqna · سوقنا</a>
-      <nav aria-label="Souqna">
-        <a href="/">Home</a>
-        <a href="/faq.html">FAQ</a>
-        <a href="/safety.html">Safety</a>
-        <a href="/support.html">Support</a>
-        <a href="/privacy.html">Privacy</a>
-        <a href="/terms.html">Terms</a>
+      <a class="site-header__brand" href="/">
+        <img src="/logo.png" alt="" width="30" height="30" />
+        <span>سوقنا</span>
+      </a>
+      <nav aria-label="التنقل الرئيسي">
+        <a href="/">الرئيسية</a>
+        <a href="/how-it-works.html">كيف يعمل</a>
+        <a href="/faq.html">الأسئلة الشائعة</a>
+        <a href="/safety.html">الأمان</a>
+        <a href="/support.html">الدعم</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html" aria-current="page">شروط الاستخدام</a>
       </nav>
     </div>
   </header>
-  <main class="wrap">
-    <section class="card">
-      <h1>Terms of Service – Souqna</h1>
 
-      <h2>Marketplace Disclaimer</h2>
-      <p>Souqna is a platform that connects buyers and sellers. Souqna is not a party to transactions between users and does not guarantee quality, safety, legality, or delivery of listed items/services.</p>
+  <main class="container">
+    <article class="card">
+      <h1>شروط الاستخدام — سوقنا</h1>
+      <div class="lead-box">
+        باستخدامك لموقع أو تطبيق سوقنا (<span dir="ltr">com.souqnaapp</span>)، فإنك توافق على الالتزام بشروط الاستخدام الموضحة أدناه.
+      </div>
 
-      <h2>User Responsibilities</h2>
+      <h2>1. طبيعة المنصة وإخلاء المسؤولية عن المعاملات</h2>
+      <p>
+        سوقنا منصة إلكترونية تربط بين البائعين والمشترين. لا يُعدّ سوقنا طرفاً في المعاملات التي تتم بين المستخدمين، ولا يضمن جودة أو سلامة أو قانونية أو مطابقة أو تسليم السلع والخدمات المعروضة في الإعلانات. يتحمل كل طرف مسؤولية التحقق والمعاينة قبل إتمام أي صفقة.
+      </p>
+
+      <h2>2. مسؤوليات المستخدم</h2>
       <ul>
-        <li>Provide accurate account and listing information.</li>
-        <li>Use the service lawfully and respectfully.</li>
-        <li>Maintain the security of your account credentials.</li>
+        <li>تقديم معلومات صحيحة ودقيقة عند إنشاء الحساب وعند نشر الإعلانات.</li>
+        <li>استخدام المنصة بأسلوب قانوني ومحترم، وعدم إساءة استخدام خدمات المراسلة أو الإبلاغ.</li>
+        <li>الحفاظ على سرية بيانات الدخول وكلمة المرور وعدم مشاركتها مع الآخرين.</li>
+        <li>الالتزام بإزالة الإعلان أو تحديث حالته عند بيع الغرض أو عدم توفره.</li>
       </ul>
 
-      <h2>Prohibited Content</h2>
-      <p>Users must not post illegal goods/services, fraudulent listings, hate content, harassment, explicit sexual content, copyrighted material without authorization, or any content that violates applicable law.</p>
+      <h2>3. المحتوى والإعلانات المحظورة</h2>
+      <p>
+        يُحظر على المستخدمين نشر أي سلع أو خدمات غير قانونية، أو إعلانات مضلّلة أو احتيالية، أو محتوى يحضّ على الكراهية أو المضايقة أو الإخلال بالآداب العامة، أو مواد تنتهك حقوق الملكية الفكرية دون تصريح، أو أي محتوى يخالف القوانين المعمول بها.
+      </p>
 
-      <h2>Account Termination Rules</h2>
-      <p>Souqna may suspend or terminate accounts that violate these terms, engage in abuse, or create security risks, with or without prior notice where legally permitted.</p>
+      <h2>4. تعليق الحساب أو إنهاؤه</h2>
+      <p>
+        يحق لإدارة سوقنا إزالة أي إعلان مخالف، أو تعليق أو إنهاء الحسابات التي تنتهك هذه الشروط أو تتسبب في إساءة أو خطر أمني على المستخدمين الآخرين، مع إشعار مسبق أو بدونه وفق ما يسمح به القانون.
+      </p>
 
-      <h2>Intellectual Property</h2>
-      <p>Souqna branding, logos, app content, and website materials are protected by intellectual property laws. Users retain rights to their own content but grant Souqna a non-exclusive license to display it for service operation.</p>
+      <h2>5. الملكية الفكرية</h2>
+      <p>
+        جميع حقوق العلامة التجارية لسوقنا وشعاره وتصميمه ومحتوى الموقع والتطبيق محمية بموجب قوانين الملكية الفكرية. يحتفظ المستخدمون بملكية المحتوى الذي ينشرونه، ويمنحون سوقنا ترخيصاً غير حصري لعرض هذا المحتوى وتنظيمه لغرض تشغيل المنصة.
+      </p>
 
-      <h2>Limitation of Liability</h2>
-      <p>To the maximum extent permitted by law, Souqna is not liable for indirect, incidental, special, consequential, or punitive damages, including losses related to user transactions.</p>
+      <h2>6. حدود المسؤولية</h2>
+      <p>
+        إلى أقصى حد يسمح به القانون المعمول به، لا يتحمل سوقنا أي مسؤولية عن أي أضرار غير مباشرة أو عرضية أو تبعية أو خسائر مالية ناتجة عن المعاملات بين المستخدمين أو عن تعذّر الوصول المؤقت إلى الخدمة.
+      </p>
 
-      <h2>Governing Law</h2>
-      <p>These terms are governed by the applicable laws of the jurisdiction where Souqna operates, unless mandatory local consumer laws provide otherwise.</p>
+      <h2>7. القانون المعمول به وتعديل الشروط</h2>
+      <p>
+        تخضع هذه الشروط للقوانين المعمول بها في نطاق عمل المنصة، ما لم تنص قوانين حماية المستهلك الإلزامية على خلاف ذلك. قد نقوم بتحديث هذه الشروط عند الحاجة، ويُعدّ استمرارك في استخدام الخدمة بعد التحديث موافقةً على النسخة المحدّثة.
+      </p>
 
-      <h2>Contact</h2>
-      <p>For legal or policy inquiries: <a href="mailto:payment@souqna.net">payment@souqna.net</a></p>
+      <h2>8. التواصل للاستفسارات القانونية</h2>
+      <p>
+        للاستفسارات القانونية أو الأسئلة حول سياسات المنصة، يرجى مراسلتنا عبر:
+        <a href="mailto:payment@souqna.net">payment@souqna.net</a>
+        أو زيارة صفحة <a href="/support.html#contact">الدعم وتواصل معنا</a>.
+      </p>
 
-      <p><a href="/index.html">← Back to Home</a></p>
-    </section>
+      <div class="closing">
+        <a href="/privacy.html">اطّلع على سياسة الخصوصية ←</a>
+        <a href="/">← العودة إلى الرئيسية</a>
+      </div>
+    </article>
   </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>© سوقنا. جميع الحقوق محفوظة.</span>
+      <div class="site-footer__links">
+        <a href="/safety.html">الأمان</a>
+        <a href="/faq.html">الأسئلة الشائعة</a>
+        <a href="/how-it-works.html">كيف يعمل</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
+        <a href="/support.html">الدعم</a>
+        <a href="/data-deletion.html">حذف بياناتي</a>
+        <a href="/support.html#contact">تواصل معنا</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

@@ -3,212 +3,283 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>الأمان في سوقنا | Souqna Safety</title>
-  <meta name="description" content="نصائح الأمان والحماية عند التعامل على منصة سوقنا. تعلم كيفية تجنب الاحتيال والتعامل الآمن مع البائعين والمشترين." />
+  <title>الأمان في سوقنا | سوقنا</title>
+  <meta name="description" content="نصائح الأمان والحماية عند البيع والشراء على منصة سوقنا. تعلّم كيفية تجنّب الاحتيال والتعامل الآمن مع البائعين والمشترين." />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
   <style>
     :root {
       --brand: #008e91;
       --brand-dark: #006f72;
-      --white: #ffffff;
-      --gray-50: #f8fafc;
-      --gray-100: #f1f5f9;
-      --gray-200: #e2e8f0;
-      --gray-700: #334155;
-      --gray-900: #0f172a;
-      --success: #10b981;
-      --danger: #ef4444;
-      --radius: 12px;
-      --shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+      --brand-soft: #e6f4f4;
+      --bg: #f6f8f9;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f6;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--gray-50);
-      color: var(--gray-900);
-      line-height: 1.8;
+      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      font-size: 16px;
     }
-    .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
-    .card {
-      background: var(--white);
-      border: 1px solid var(--gray-200);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 32px;
-      margin-bottom: 24px;
+    a { color: var(--brand-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    h1 { margin-top: 0; color: var(--brand); font-size: 2.2rem; }
-    h2 { margin-top: 28px; color: var(--brand-dark); font-size: 1.4rem; border-bottom: 2px solid var(--brand); padding-bottom: 12px; }
-    .safety-tips {
-      display: grid;
+    .site-header__inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .site-header__brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+    .site-header__brand:hover { text-decoration: none; }
+    .site-header__brand img { width: 30px; height: 30px; border-radius: 50%; }
+    .site-header nav {
+      display: flex;
       gap: 16px;
-      margin-top: 20px;
+      flex-wrap: wrap;
+      margin-inline-start: auto;
+    }
+    .site-header nav a {
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .site-header nav a:hover,
+    .site-header nav a[aria-current="page"] {
+      color: var(--brand-dark);
+      font-weight: 600;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 36px 20px 56px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+    }
+    @media (max-width: 600px) { .card { padding: 22px 18px; } }
+    h1 { margin: 0 0 12px; color: var(--text); font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); line-height: 1.4; }
+    h2 {
+      margin: 32px 0 14px;
+      color: var(--brand-dark);
+      font-size: 1.25rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    p, li { color: var(--text-muted); }
+    ul { padding-inline-start: 22px; margin: 12px 0; }
+    li { margin-bottom: 8px; }
+    .lead-box {
+      background: var(--brand-soft);
+      border: 1px solid #cce7e8;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 20px 0 28px;
+      color: var(--text);
+    }
+    .tips-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      margin-top: 16px;
     }
     .tip {
-      padding: 16px;
-      border-radius: 8px;
-      background: var(--gray-50);
-      border-right: 4px solid var(--brand);
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
     }
-    .tip strong { color: var(--brand-dark); }
-    .tip.warning { border-right-color: var(--danger); background: rgba(239, 68, 68, 0.05); }
-    .tip.success { border-right-color: var(--success); background: rgba(16, 185, 129, 0.05); }
-    p, li { color: var(--gray-700); }
-    .header-note { background: var(--gray-100); padding: 16px; border-radius: 10px; margin-bottom: 24px; }
-    .lang-switch {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: var(--white);
-      border: 1px solid var(--gray-200);
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-size: 0.9rem;
+    .tip--safe { background: var(--success-soft); border-color: #bbf7d0; }
+    .tip--warn { background: var(--danger-soft); border-color: #fecaca; }
+    .tip__title {
+      display: block;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
     }
-    .lang-switch a { color: var(--brand); text-decoration: none; margin: 0 8px; }
-    .lang-switch a:hover { text-decoration: underline; }
-    ul { padding-right: 20px; }
-    a { color: var(--brand); }
-  
-    .site-header { background: var(--white, #fff); border-bottom: 1px solid var(--gray-200, #e2e8f0); }
-    .site-header__inner { max-width: 900px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .site-header__brand { font-weight: 700; font-size: 1.25rem; color: var(--brand, #008e91); text-decoration: none; }
-    .site-header nav { display: flex; gap: 16px; flex-wrap: wrap; margin-inline-start: auto; }
-    .site-header nav a { color: var(--gray-700, #334155); text-decoration: none; font-size: .95rem; }
-    .site-header nav a:hover { color: var(--brand, #008e91); }
+    .tip--safe .tip__title { color: #065f46; }
+    .tip--warn .tip__title { color: #991b1b; }
+    .tip p { margin: 0; font-size: 0.9375rem; }
+    .closing {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 20px;
+      margin-top: 40px;
+    }
+    .site-footer__inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .site-footer__links { display: flex; flex-wrap: wrap; gap: 14px; }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="site-header__inner">
-      <a class="site-header__brand" href="/">سوقنا · Souqna</a>
-      <nav aria-label="Souqna">
+      <a class="site-header__brand" href="/">
+        <img src="/logo.png" alt="" width="30" height="30" />
+        <span>سوقنا</span>
+      </a>
+      <nav aria-label="التنقل الرئيسي">
         <a href="/">الرئيسية</a>
+        <a href="/how-it-works.html">كيف يعمل</a>
         <a href="/faq.html">الأسئلة الشائعة</a>
-        <a href="/safety.html">الأمان</a>
+        <a href="/safety.html" aria-current="page">الأمان</a>
         <a href="/support.html">الدعم</a>
-        <a href="/privacy.html">الخصوصية</a>
-        <a href="/terms.html">الشروط</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
       </nav>
     </div>
   </header>
-  <div class="lang-switch">
-    <a href="/safety.html">العربية</a> | <a href="#" onclick="document.documentElement.lang='en'; document.documentElement.dir='ltr'; location.href='#english';">English</a>
-  </div>
 
   <main class="container">
-    <div class="card">
-      <h1>🔒 الأمان في سوقنا</h1>
-      <div class="header-note">
-        <strong>نحن ملتزمون بأمان ومصداقية جميع معاملاتك على منصة سوقنا.</strong> اتبع هذه النصائح لتضمن تجربة آمنة وموثوقة.
+    <article class="card">
+      <h1>الأمان في سوقنا</h1>
+      <div class="lead-box">
+        <strong>نلتزم في سوقنا بسلامة ومصداقية معاملاتك.</strong> اتبع هذه الإرشادات البسيطة قبل الشراء أو البيع لتضمن تجربة آمنة وموثوقة في جميع أنحاء سوريا.
       </div>
 
-      <h2>✅ نصائح الأمان الأساسية</h2>
-      <div class="safety-tips">
-        <div class="tip success">
-          <strong>1. تحقق من هوية البائع أو المشتري</strong><br>
-          ابحث عن الإشارات الموثوقة مثل التقييمات والعدد التاريخي للإعلانات. تواصل مع الشخص عبر التطبيق قبل الالتقاء به.
+      <h2>نصائح الأمان الأساسية</h2>
+      <div class="tips-grid">
+        <div class="tip tip--safe">
+          <span class="tip__title">1. تحقق من هوية البائع أو المشتري</span>
+          <p>اطّلع على ملف البائع وإعلاناته السابقة وشارة التوثيق إن وُجدت، وتواصل معه عبر رسائل سوقنا قبل تحديد موعد اللقاء.</p>
         </div>
-
-        <div class="tip success">
-          <strong>2. لا تدفع الأموال قبل التحقق من المنتج</strong><br>
-          دائماً تفقد المنتج بعناية قبل دفع أي أموال. تأكد من حالة المنتج وتطابقه مع الوصف والصور.
+        <div class="tip tip--safe">
+          <span class="tip__title">2. لا تدفع قبل فحص الغرض</span>
+          <p>تفقّد الغرض بعناية وتأكد من حالته ومطابقته للصور والوصف قبل تسليم أي مبلغ مالي.</p>
         </div>
-
-        <div class="tip success">
-          <strong>3. التقابل في مكان عام وآمن</strong><br>
-          اختر موقعاً عاماً للالتقاء مثل مركز تسوق أو مكان تجاري. تجنب الالتقاء في أماكن منعزلة أو مظلمة.
+        <div class="tip tip--safe">
+          <span class="tip__title">3. التقِ في مكان عام وآمن</span>
+          <p>اختر مكاناً عاماً ومزدحماً نهاراً مثل مركز تجاري أو شارع رئيسي، وتجنّب اللقاء في أماكن منعزلة.</p>
         </div>
-
-        <div class="tip success">
-          <strong>4. أخبر شخصاً موثوقاً عن خطتك</strong><br>
-          شارك موقعك أو وقت والتقائك مع صديق أو فرد من عائلتك. اطلب منهم التحقق من سلامتك.
+        <div class="tip tip--safe">
+          <span class="tip__title">4. أخبر شخصاً موثوقاً بموعدك</span>
+          <p>شارك موقع ووقت اللقاء مع صديق أو أحد أفراد عائلتك، واصطحب مرافقاً عند شراء سلع مرتفعة القيمة كالسيارات أو العقارات.</p>
         </div>
-
-        <div class="tip success">
-          <strong>5. استخدم دفع آمن</strong><br>
-          إن أمكن، استخدم طرق دفع آمنة تترك سجلاً. تجنب الدفع النقدي عند التعامل مع أشخاص غير معروفين.
+        <div class="tip tip--safe">
+          <span class="tip__title">5. تحقّق من الأوراق والملكية</span>
+          <p>في العقارات والسيارات، راجع الأوراق الرسمية ووثائق الملكية لدى الجهات المختصة قبل إتمام الشراء.</p>
         </div>
-      </div>
-
-      <h2>⚠️ تحذيرات وأشياء تجنبها</h2>
-      <div class="safety-tips">
-        <div class="tip warning">
-          <strong>❌ لا تشارك كلمة المرور أو OTP</strong><br>
-          لا تعطِ أحداً كلمة مرورك أو رمز التحقق (OTP)، حتى لو ادعى أنه من فريق سوقنا.
-        </div>
-
-        <div class="tip warning">
-          <strong>❌ احذر من الأسعار غير الواقعية</strong><br>
-          إذا كان السعر منخفضاً جداً مقارنة بالسوق، قد يكون هناك خدعة. تحقق من أسعار مشابهة في الإعلانات الأخرى.
-        </div>
-
-        <div class="tip warning">
-          <strong>❌ لا تنقل المحادثات خارج التطبيق بسرعة</strong><br>
-          حافظ على المحادثات داخل سوقنا قدر الإمكان. إذا انتقل شخص ما إلى الواتس أب أو تطبيق آخر فجأة، قد يكون هناك سبب.
-        </div>
-
-        <div class="tip warning">
-          <strong>❌ تجنب إرسال الأموال مقدماً</strong><br>
-          لا ترسل أموالاً قبل أن ترى المنتج بنفسك. الاحتيالون غالباً ما يطلبون الدفع المقدم.
-        </div>
-
-        <div class="tip warning">
-          <strong>❌ احذر من روابط غريبة أو مرفقات</strong><br>
-          لا تنقر على روابط مريبة من رسائل أو بريد إلكتروني. قد تحتوي على برمجيات خطيرة.
+        <div class="tip tip--safe">
+          <span class="tip__title">6. وثّق الاتفاق بوضوح</span>
+          <p>اتفق على السعر النهائي وتفاصيل التسليم بوضوح، واحتفظ بإيصال أو سجل للدفع متى أمكن ذلك.</p>
         </div>
       </div>
 
-      <h2>🛡️ كيف تحمي نفسك من الاحتيال</h2>
-      <ul>
-        <li><strong>التحقق من الأرقام والأسماء:</strong> ابحث عن أرقام هاتف متطابقة عبر الإعلانات المختلفة، أو حسابات باسم قريب جداً من حسابات أخرى.</li>
-        <li><strong>طلب صور إضافية:</strong> إذا كنت مهتماً بمنتج، اطلب صوراً إضافية أو فيديو قصير للتأكد من أصالة المنتج.</li>
-        <li><strong>التحقق من المعلومات الشخصية:</strong> تأكد من توافق المعلومات المقدمة (الاسم، الهاتف، الموقع) عبر المحادثات.</li>
-        <li><strong>الثقة بحدسك:</strong> إذا شعرت بعدم الارتياح أو الريبة، توقف التعامل. آمن أفضل من آسف.</li>
-      </ul>
-
-      <h2>📞 الإبلاغ عن الاحتيال والمشاكل</h2>
-      <p>
-        إذا واجهت:
-      </p>
-      <ul>
-        <li>إعلاناً مشبوهاً أو احتيالياً</li>
-        <li>تهديداً أو إساءة من مستخدم</li>
-        <li>سرقة أو احتيال مالي</li>
-        <li>أي انتهاك لقواعد المنصة</li>
-      </ul>
-      <p>
-        <strong>فضلاً أبلغ عنه فوراً:</strong>
-      </p>
-      <ul>
-        <li>استخدم زر "الإبلاغ" على الإعلان</li>
-        <li>تواصل معنا عبر البريد: <a href="mailto:payment@souqna.net">payment@souqna.net</a></li>
-        <li>استخدم نموذج الاتصال على موقعنا</li>
-      </ul>
-
-      <h2>🔐 نصائح إضافية للحماية الشاملة</h2>
-      <ul>
-        <li><strong>حماية حسابك:</strong> استخدم كلمة مرور قوية وفريدة لحساب سوقنا. غيرها بانتظام.</li>
-        <li><strong>تحديث التطبيق:</strong> احرص على تحديث تطبيق سوقنا بآخر إصدار. التحديثات تتضمن إصلاحات أمان مهمة.</li>
-        <li><strong>عدم مشاركة البيانات الشخصية:</strong> لا تشارك بطاقتك الشخصية أو رقم الهوية إلا إذا كان ضرورياً جداً.</li>
-        <li><strong>التحقق من الاتصال الآمن:</strong> عند الوصول إلى موقع سوقنا، تأكد من وجود (🔒) في شريط العنوان.</li>
-      </ul>
-
-      <h2>📚 موارد إضافية</h2>
-      <ul>
-        <li><a href="/faq.html">الأسئلة الشائعة</a> - الإجابات على الأسئلة الشائعة</li>
-        <li><a href="/terms.html">شروط الاستخدام</a> - قواعدنا والعقوبات</li>
-        <li><a href="/privacy.html">سياسة الخصوصية</a> - كيف نحمي بياناتك</li>
-      </ul>
-
-      <div style="margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--gray-200); color: var(--gray-700);">
-        <p><strong>شكراً لاختيار سوقنا. أمانك وأمان مجتمعنا هو أولويتنا.</strong></p>
+      <h2>تحذيرات وأمور يجب تجنّبها</h2>
+      <div class="tips-grid">
+        <div class="tip tip--warn">
+          <span class="tip__title">لا تشارك كلمة المرور أو رمز التحقق</span>
+          <p>لن يطلب منك فريق سوقنا أبداً كلمة مرورك أو رمز التحقق (OTP). لا تشاركهما مع أي شخص مهما كانت صفته.</p>
+        </div>
+        <div class="tip tip--warn">
+          <span class="tip__title">احذر من الأسعار غير الواقعية</span>
+          <p>إذا كان السعر أقل بكثير من سعر السوق المعتاد فقد يكون فخاً للاحتيال. قارن دائماً بإعلانات مشابهة في سوقنا.</p>
+        </div>
+        <div class="tip tip--warn">
+          <span class="tip__title">تجنّب الدفع المقدم أو الحوالات قبل المعاينة</span>
+          <p>لا ترسل عربوناً أو حوالات مالية قبل رؤية المنتج وفحصه شخصياً. طلب الدفع المقدم من أبرز علامات الاحتيال.</p>
+        </div>
+        <div class="tip tip--warn">
+          <span class="tip__title">احذر من الروابط والمرفقات المشبوهة</span>
+          <p>لا تضغط على روابط خارجية غريبة أو صفحات تطلب إدخال بيانات حسابك أو بطاقتك المصرفية.</p>
+        </div>
       </div>
-    </div>
+
+      <h2>كيف تحمي نفسك من الاحتيال؟</h2>
+      <ul>
+        <li><strong>طلب صور أو فيديو إضافي:</strong> إذا كنت مهتماً بغرض معين، اطلب صوراً حديثة من زوايا واضحة للتأكد من وجوده الفعلي.</li>
+        <li><strong>إبقاء المحادثة داخل سوقنا:</strong> التواصل داخل المنصة يساعدنا على حمايتك ومراجعة الشكاوى عند الحاجة.</li>
+        <li><strong>التحقق من تطابق التفاصيل:</strong> تأكد من انسجام المعلومات المقدّمة مثل الموقع والسعر والحالة أثناء الحديث.</li>
+        <li><strong>الثقة بحدسك:</strong> إذا شعرت بعدم الارتياح أو التسرّع غير المبرّر من الطرف الآخر، أوقف التعامل فوراً.</li>
+      </ul>
+
+      <h2>الإبلاغ عن الاحتيال والمخالفات</h2>
+      <p>إذا صادفت إعلاناً مشبوهاً، أو تعرضت لإساءة أو محاولة احتيال أو انتهاك لقواعد سوقنا، يرجى الإبلاغ فوراً:</p>
+      <ul>
+        <li>استخدم زر <strong>«الإبلاغ عن الإعلان»</strong> الموجود داخل صفحة الإعلان.</li>
+        <li>تواصل مع فريق الدعم عبر البريد الإلكتروني: <a href="mailto:payment@souqna.net">payment@souqna.net</a>.</li>
+        <li>اطّلع على صفحة <a href="/support.html">الدعم وتواصل معنا</a> لإرسال تفاصيل المشكلة.</li>
+      </ul>
+
+      <h2>حماية حسابك على سوقنا</h2>
+      <ul>
+        <li>استخدم كلمة مرور قوية وفريدة لحسابك ولا تكرّرها في مواقع أخرى.</li>
+        <li>احرص على تحديث تطبيق سوقنا إلى أحدث إصدار للحصول على آخر التحسينات الأمنية.</li>
+        <li>لا تشارك صور هويتك الشخصية أو بياناتك المصرفية مع مستخدمين آخرين عبر الرسائل.</li>
+        <li>تأكد دائماً من أنك تتصفح الموقع الرسمي الآمن <strong>www.souqna.net</strong>.</li>
+      </ul>
+
+      <div class="closing">
+        <strong>أمانك وأمان مجتمع سوقنا هو أولويتنا دائماً.</strong>
+        <a href="/">← العودة إلى الرئيسية</a>
+      </div>
+    </article>
   </main>
 
-  <div id="english" style="display:none;">
-    <!-- English version link would be handled separately -->
-  </div>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>© سوقنا. جميع الحقوق محفوظة.</span>
+      <div class="site-footer__links">
+        <a href="/safety.html">الأمان</a>
+        <a href="/faq.html">الأسئلة الشائعة</a>
+        <a href="/how-it-works.html">كيف يعمل</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
+        <a href="/support.html">الدعم</a>
+        <a href="/data-deletion.html">حذف بياناتي</a>
+        <a href="/support.html#contact">تواصل معنا</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

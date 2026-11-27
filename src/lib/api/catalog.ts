@@ -1,4 +1,5 @@
 import {api} from './client';
+import {sortCategoriesByPriority} from '@/lib/categories';
 import type {Category, SubCategory} from '@/types';
 
 /**
@@ -19,12 +20,12 @@ export const fetchCategories = async (): Promise<Category[]> => {
   try {
     const {data} = await api.get('categories');
     const list = unwrapList<Category>(data);
-    if (list.length) return list;
+    if (list.length) return sortCategoriesByPriority(list);
   } catch {
     /* fall through to the legacy endpoint */
   }
   const {data} = await api.get('viewCategories');
-  return unwrapList<Category>(data);
+  return sortCategoriesByPriority(unwrapList<Category>(data));
 };
 
 export const fetchSubCategories = async (categoryId: string): Promise<SubCategory[]> => {

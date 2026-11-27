@@ -1,6 +1,6 @@
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {FEATURES, STORE_LINKS, SUPPORT_EMAIL} from '@/lib/config';
+import {FEATURES, STORE_LINKS} from '@/lib/config';
 import {useCategories} from '@/hooks/useCategories';
 import {localizedField} from '@/lib/i18n';
 import {CITY_PAGES} from '@/lib/cities';
@@ -110,7 +110,7 @@ export const Footer = () => {
               <a href="/data-deletion.html">{t('footer.deleteData')}</a>
             </li>
             <li>
-              <a href={`mailto:${SUPPORT_EMAIL}`}>{t('footer.contact')}</a>
+              <a href="/support.html#contact">{t('footer.contact')}</a>
             </li>
           </ul>
         </nav>

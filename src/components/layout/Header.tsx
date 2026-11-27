@@ -2,11 +2,12 @@ import {useEffect, useRef, useState} from 'react';
 import {Link, NavLink, useLocation, useNavigate, useSearchParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {useAuth} from '@/lib/auth/AuthContext';
-import {useCategories} from '@/hooks/useCategories';
+import {useAllSubCategories, useCategories} from '@/hooks/useCategories';
 import {useUnreadMessages} from '@/hooks/useUnreadMessages';
 import {localizedField} from '@/lib/i18n';
 import {LanguageSwitcher} from './LanguageSwitcher';
 import {useFavorites} from '@/hooks/useFavorites';
+import {CategoryMegaMenu} from '@/components/category/CategoryMegaMenu';
 import './layout.css';
 
 /** Desktop-first marketplace header: brand, search, categories, user actions. */
@@ -17,12 +18,15 @@ export const Header = () => {
   const [searchParams] = useSearchParams();
   const {isAuthenticated, user} = useAuth();
   const {categories} = useCategories();
+  const {byCategoryId} = useAllSubCategories();
   const {unreadCount} = useUnreadMessages();
   const {favorites} = useFavorites();
 
   const [term, setTerm] = useState(searchParams.get('q') ?? '');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const categoriesNavRef = useRef<HTMLElement>(null);
 
   // Keep the header input in step with the URL when the route changes.
   useEffect(() => {
@@ -31,7 +35,8 @@ export const Header = () => {
 
   useEffect(() => {
     setMenuOpen(false);
-  }, [location.pathname]);
+    setMegaOpen(false);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -48,6 +53,22 @@ export const Header = () => {
       document.removeEventListener('keydown', onEscape);
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!megaOpen) return undefined;
+    const onClickAway = (event: MouseEvent) => {
+      if (!categoriesNavRef.current?.contains(event.target as Node)) setMegaOpen(false);
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMegaOpen(false);
+    };
+    document.addEventListener('mousedown', onClickAway);
+    document.addEventListener('keydown', onEscape);
+    return () => {
+      document.removeEventListener('mousedown', onClickAway);
+      document.removeEventListener('keydown', onEscape);
+    };
+  }, [megaOpen]);
 
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault();
@@ -166,14 +187,23 @@ export const Header = () => {
         </nav>
       </div>
 
-      <nav className="site-header__categories" aria-label={t('nav.categories')}>
+      <nav
+        ref={categoriesNavRef}
+        className="site-header__categories"
+        aria-label={t('nav.categories')}>
         <div className="container site-header__categories-inner">
-          <NavLink
-            to="/search"
-            end
-            className={({isActive}) => `category-link${isActive ? ' category-link--active' : ''}`}>
-            {t('search.allCategories')}
-          </NavLink>
+          <button
+            type="button"
+            className="mega-menu-trigger"
+            aria-expanded={megaOpen}
+            onClick={() => setMegaOpen(open => !open)}>
+            <span aria-hidden="true">☰</span>
+            <span>{t('categories.megaMenuTrigger')}</span>
+            <span className="mega-menu-trigger__chevron" aria-hidden="true">
+              ▾
+            </span>
+          </button>
+
           {categories.map(category => (
             <NavLink
               key={category.id}
@@ -185,6 +215,13 @@ export const Header = () => {
             </NavLink>
           ))}
         </div>
+
+        <CategoryMegaMenu
+          open={megaOpen}
+          categories={categories}
+          byCategoryId={byCategoryId}
+          onClose={() => setMegaOpen(false)}
+        />
       </nav>
     </header>
   );

@@ -3,7 +3,7 @@ import {Link, useNavigate, useParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {useQuery} from '@tanstack/react-query';
 import {fetchProduct, fetchRelatedProducts, recordProductView} from '@/lib/api/products';
-import {useSeo} from '@/hooks/useSeo';
+import {MetaTags} from '@/components/seo/MetaTags';
 import {useAuth} from '@/lib/auth/AuthContext';
 import {useFavorites} from '@/hooks/useFavorites';
 import {useToast} from '@/components/ui/ToastProvider';
@@ -23,7 +23,7 @@ import {
   relativeTime,
   sellerIdOf,
 } from '@/lib/format';
-import {CONDITION, FEATURES, PRODUCT_STATUS, SITE_URL, isPublished} from '@/lib/config';
+import {CONDITION, FEATURES, PRODUCT_STATUS, SITE_URL} from '@/lib/config';
 import {
   REPORT_REASONS,
   hasReported,
@@ -31,6 +31,8 @@ import {
   type ReportReason,
 } from '@/lib/api/reports';
 import {errorMessage} from '@/lib/api/errorMessages';
+import {recordViewedListing} from '@/lib/browsingHistory';
+import {buildListingMeta} from '@/lib/seoMeta';
 import './listing-page.css';
 
 const ListingPage = () => {
@@ -59,9 +61,11 @@ const ListingPage = () => {
   const sellerId = product ? sellerIdOf(product) : '';
   const isOwner = Boolean(product && user && sellerId === String(user.id));
 
-  // Count a view once per listing per browser session.
+  // Record in local browsing history for Kleinanzeigen-style "Recommended for you"
+  // offers, and count a backend view once per listing per browser session.
   useEffect(() => {
     if (!product?.id) return;
+    recordViewedListing(product);
     const key = `souqna.viewed.${product.id}`;
     try {
       if (window.sessionStorage.getItem(key)) return;
@@ -70,7 +74,7 @@ const ListingPage = () => {
       /* storage unavailable — still record the view */
     }
     void recordProductView(product.id, user?.id ?? 'anonymous');
-  }, [product?.id, user?.id]);
+  }, [product, user?.id]);
 
   const title = product ? localizedField(product, 'name', i18n.language) || product.name : '';
   const description = product
@@ -93,37 +97,49 @@ const ListingPage = () => {
     staleTime: 5 * 60_000,
   });
 
-  useSeo({
-    // Same shape as the server-rendered title: `<name> | <city> | سوقنا`.
-    title: title ? [title, location.split(',')[0]?.trim()].filter(Boolean).join(' | ') : t('common.loading'),
-    description: description ? description.slice(0, 160) : undefined,
-    canonicalPath: product ? listingPath(product) : undefined,
-    image: cover,
-    type: 'product',
-    structuredData:
-      product && isPublished(product.status)
-        ? {
-            '@context': 'https://schema.org',
-            '@type': 'Product',
-            name: title,
-            description: description?.slice(0, 500),
-            image: product.images.map(image => mediaUrl(image.path)).filter(Boolean),
-            category: product.category?.name,
-            offers: {
-              '@type': 'Offer',
-              price: Number(product.price) || undefined,
-              priceCurrency: product.currency || 'USD',
-              availability: 'https://schema.org/InStock',
-              url: `${SITE_URL}${listingPath(product)}`,
-            },
-          }
-        : null,
-  });
+  const categoryName = product?.category
+    ? localizedField(product.category, 'name', i18n.language)
+    : '';
+  const subCategoryName = product?.sub_category
+    ? localizedField(product.sub_category, 'name', i18n.language)
+    : '';
+  const errorStatus = (query.error as {response?: {status?: number}} | null)?.response?.status;
+  const isNotFound = !query.isLoading && (errorStatus === 404 || (!query.isError && !product));
+
+  const listingMeta = useMemo(
+    () =>
+      buildListingMeta({
+        product,
+        title,
+        description,
+        location,
+        formattedPrice: price,
+        categoryName,
+        subCategoryName,
+        coverImage: cover,
+        language: i18n.language,
+        isLoading: query.isLoading,
+        isNotFound,
+      }),
+    [
+      product,
+      title,
+      description,
+      location,
+      price,
+      categoryName,
+      subCategoryName,
+      cover,
+      i18n.language,
+      query.isLoading,
+      isNotFound,
+    ],
+  );
 
   const contactSeller = async () => {
     if (!product) return;
     if (!isAuthenticated || !user) {
-      navigate('/login', {state: {from: listingPath(product)}});
+      navigate('/login', {state: {from: listingPath(product), reason: 'contact'}});
       return;
     }
     setContacting(true);
@@ -150,6 +166,15 @@ const ListingPage = () => {
     } finally {
       setContacting(false);
     }
+  };
+
+  const handleCallSeller = () => {
+    if (!product) return;
+    if (!isAuthenticated) {
+      navigate('/login', {state: {from: listingPath(product), reason: 'contact'}});
+      return;
+    }
+    setShowPhone(true);
   };
 
   const shareListing = async () => {
@@ -205,13 +230,20 @@ const ListingPage = () => {
     }
   };
 
-  if (query.isLoading) return <LoadingState />;
+  if (query.isLoading) {
+    return (
+      <>
+        <MetaTags {...listingMeta} />
+        <LoadingState />
+      </>
+    );
+  }
 
   if (query.isError || !product) {
-    const status = (query.error as {response?: {status?: number}})?.response?.status;
-    if (status === 404) {
+    if (errorStatus === 404 || (!query.isError && !product)) {
       return (
         <div className="container page">
+          <MetaTags {...listingMeta} />
           <EmptyState
             icon="🔎"
             title={t('listing.notFoundTitle')}
@@ -227,6 +259,7 @@ const ListingPage = () => {
     }
     return (
       <div className="container page">
+        <MetaTags {...listingMeta} />
         <ErrorState onRetry={() => void query.refetch()} />
       </div>
     );
@@ -239,6 +272,7 @@ const ListingPage = () => {
 
   return (
     <div className="container page">
+      <MetaTags {...listingMeta} />
       <article className="listing-detail">
         <div className="listing-detail__main">
           <Gallery images={product.images ?? []} title={title} />
@@ -342,19 +376,25 @@ const ListingPage = () => {
                   block
                   loading={contacting}
                   onClick={contactSeller}>
-                  💬 {t('listing.messageSeller')}
+                  💬 {isAuthenticated ? t('listing.messageSeller') : t('listing.loginToMessage')}
                 </Button>
 
                 {phone ? (
-                  showPhone ? (
+                  isAuthenticated && showPhone ? (
                     <a className="btn btn--secondary btn--block" href={`tel:${phone}`}>
-                      {phone}
+                      📞 {phone}
                     </a>
                   ) : (
-                    <Button variant="secondary" block onClick={() => setShowPhone(true)}>
-                      📞 {t('listing.showPhone')}
+                    <Button variant="secondary" block onClick={handleCallSeller}>
+                      📞 {isAuthenticated ? t('listing.showPhone') : t('listing.loginToCall')}
                     </Button>
                   )
+                ) : null}
+
+                {!isAuthenticated ? (
+                  <p className="listing-detail__login-note muted small">
+                    {t('listing.loginToContact')}
+                  </p>
                 ) : null}
               </>
             )}

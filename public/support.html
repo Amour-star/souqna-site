@@ -1,49 +1,290 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Support – Souqna</title>
-  <meta name="description" content="Contact Souqna support for account, policy, and technical help." />
+  <title>الدعم وتواصل معنا | سوقنا</title>
+  <meta name="description" content="تواصل مع فريق دعم سوقنا للمساعدة في حسابك، الإبلاغ عن المشاكل، أو الاستفسار عن سياسات المنصة." />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
   <style>
-    :root { --brand:#008e91; --gray-50:#f8fafc; --gray-200:#e2e8f0; --gray-700:#334155; --white:#fff; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Ubuntu,sans-serif; background:var(--gray-50); color:#0f172a; }
-    .wrap { max-width:680px; margin:0 auto; padding:24px 16px 48px; }
-    .card { background:var(--white); border:1px solid var(--gray-200); border-radius:12px; padding:24px; }
-    h1 { margin-top:0; color:var(--brand); }
-    p { color:var(--gray-700); line-height:1.7; }
-    a { color:var(--brand); }
-  
-    .site-header { background: var(--white, #fff); border-bottom: 1px solid var(--gray-200, #e2e8f0); }
-    .site-header__inner { max-width: 900px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .site-header__brand { font-weight: 700; font-size: 1.25rem; color: var(--brand, #008e91); text-decoration: none; }
-    .site-header nav { display: flex; gap: 16px; flex-wrap: wrap; margin-inline-start: auto; }
-    .site-header nav a { color: var(--gray-700, #334155); text-decoration: none; font-size: .95rem; }
-    .site-header nav a:hover { color: var(--brand, #008e91); }
+    :root {
+      --brand: #008e91;
+      --brand-dark: #006f72;
+      --brand-soft: #e6f4f4;
+      --bg: #f6f8f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      font-size: 16px;
+    }
+    a { color: var(--brand-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .site-header__inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .site-header__brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+    .site-header__brand:hover { text-decoration: none; }
+    .site-header__brand img { width: 30px; height: 30px; border-radius: 50%; }
+    .site-header nav {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-inline-start: auto;
+    }
+    .site-header nav a {
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .site-header nav a:hover,
+    .site-header nav a[aria-current="page"] {
+      color: var(--brand-dark);
+      font-weight: 600;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 36px 20px 56px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+    }
+    @media (max-width: 600px) { .card { padding: 22px 18px; } }
+    h1 { margin: 0 0 12px; color: var(--text); font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); line-height: 1.4; }
+    h2 {
+      margin: 30px 0 14px;
+      color: var(--brand-dark);
+      font-size: 1.2rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--text); }
+    p, li { color: var(--text-muted); }
+    .contact-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      margin-top: 16px;
+    }
+    .contact-box {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .contact-box p { margin: 0; font-size: 0.9375rem; flex: 1; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      background: var(--brand);
+      color: #ffffff;
+      border: 1px solid var(--brand);
+      text-decoration: none;
+      align-self: flex-start;
+    }
+    .btn:hover { background: var(--brand-dark); border-color: var(--brand-dark); text-decoration: none; }
+    .email-banner {
+      margin: 20px 0;
+      padding: 18px 20px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      border: 1px solid #cce7e8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .email-banner strong { color: var(--text); display: block; }
+    .links-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      margin-top: 14px;
+    }
+    .quick-link {
+      display: block;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .quick-link:hover { border-color: var(--brand); color: var(--brand-dark); text-decoration: none; }
+    .quick-link span { display: block; font-weight: 400; font-size: 0.875rem; color: var(--text-muted); margin-top: 2px; }
+    .closing {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 20px;
+      margin-top: 40px;
+    }
+    .site-footer__inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .site-footer__links { display: flex; flex-wrap: wrap; gap: 14px; }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="site-header__inner">
-      <a class="site-header__brand" href="/">Souqna · سوقنا</a>
-      <nav aria-label="Souqna">
-        <a href="/">Home</a>
-        <a href="/faq.html">FAQ</a>
-        <a href="/safety.html">Safety</a>
-        <a href="/support.html">Support</a>
-        <a href="/privacy.html">Privacy</a>
-        <a href="/terms.html">Terms</a>
+      <a class="site-header__brand" href="/">
+        <img src="/logo.png" alt="" width="30" height="30" />
+        <span>سوقنا</span>
+      </a>
+      <nav aria-label="التنقل الرئيسي">
+        <a href="/">الرئيسية</a>
+        <a href="/how-it-works.html">كيف يعمل</a>
+        <a href="/faq.html">الأسئلة الشائعة</a>
+        <a href="/safety.html">الأمان</a>
+        <a href="/support.html" aria-current="page">الدعم</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
       </nav>
     </div>
   </header>
-  <main class="wrap">
-    <section class="card">
-      <h1>Support – Souqna</h1>
-      <p>Email: <a href="mailto:payment@souqna.net">payment@souqna.net</a></p>
-      <p>We typically respond within 1–3 business days.</p>
-      <p><a href="/index.html">← Back to homepage</a></p>
-    </section>
+
+  <main class="container">
+    <article class="card">
+      <h1>الدعم وتواصل معنا</h1>
+      <p>يسعدنا مساعدتك في أي استفسار يتعلق بحسابك، أو إعلاناتك، أو الأمان، أو الجوانب التقنية على منصة وتطبيق سوقنا.</p>
+
+      <div id="contact" class="email-banner">
+        <div>
+          <strong>البريد الإلكتروني الرسمي للدعم والتواصل</strong>
+          <span style="color: var(--text-muted);">نرد عادةً خلال 1 إلى 3 أيام عمل — يرجى ذكر البريد المسجّل أو رابط الإعلان لتسريع المساعدة.</span>
+        </div>
+        <a class="btn" href="mailto:payment@souqna.net" dir="ltr">payment@souqna.net</a>
+      </div>
+
+      <h2>كيف يمكننا مساعدتك؟</h2>
+      <div class="contact-grid">
+        <div class="contact-box">
+          <h3>الدعم التقني والحسابات</h3>
+          <p>مشكلة في تسجيل الدخول، أو نشر الإعلانات، أو تعديل بيانات حسابك على الموقع أو التطبيق.</p>
+          <a class="btn" href="mailto:payment@souqna.net?subject=%D8%AF%D8%B9%D9%85%20%D8%AA%D9%82%D9%86%D9%8A%20-%20%D8%B3%D9%88%D9%82%D9%86%D8%A7">إرسال طلب دعم</a>
+        </div>
+        <div class="contact-box">
+          <h3>الإبلاغ عن إعلان أو احتيال</h3>
+          <p>واجهت إعلاناً مخالفاً أو محاولة احتيال؟ أرسل لنا رابط الإعلان وأي تفاصيل لنتعامل معها بسرعة.</p>
+          <a class="btn" href="mailto:payment@souqna.net?subject=%D8%A5%D8%A8%D9%84%D8%A7%D8%BA%20%D8%B9%D9%86%20%D9%85%D8%AE%D8%A7%D9%84%D9%81%D8%A9%20-%20%D8%B3%D9%88%D9%82%D9%86%D8%A7">إرسال بلاغ</a>
+        </div>
+        <div class="contact-box">
+          <h3>الخصوصية وحذف البيانات</h3>
+          <p>لاستفسارات الخصوصية، أو تصحيح بياناتك، أو طلب حذف حسابك في حال تعذّر تسجيل الدخول.</p>
+          <a class="btn" href="mailto:payment@souqna.net?subject=%D8%B7%D9%84%D8%A8%20%D8%AE%D8%B5%D9%88%D8%B5%D9%8A%D8%A9%20%D8%A3%D9%88%20%D8%AD%D8%B0%D9%81%20%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA%20-%20%D8%B3%D9%88%D9%82%D9%86%D8%A7">التواصل بخصوص البيانات</a>
+        </div>
+      </div>
+
+      <h2>روابط مساعدة سريعة</h2>
+      <div class="links-grid">
+        <a class="quick-link" href="/faq.html">
+          الأسئلة الشائعة
+          <span>إجابات فورية عن أكثر الأسئلة تكراراً</span>
+        </a>
+        <a class="quick-link" href="/how-it-works.html">
+          كيف يعمل سوقنا
+          <span>خطوات البيع والشراء والمراسلة</span>
+        </a>
+        <a class="quick-link" href="/safety.html">
+          الأمان في سوقنا
+          <span>إرشادات للتعامل الآمن وتجنب الاحتيال</span>
+        </a>
+        <a class="quick-link" href="/data-deletion.html">
+          حذف بياناتي
+          <span>طريقة حذف حسابك وبياناتك بالكامل</span>
+        </a>
+        <a class="quick-link" href="/privacy.html">
+          سياسة الخصوصية
+          <span>كيف نجمع بياناتك ونحميها</span>
+        </a>
+        <a class="quick-link" href="/terms.html">
+          شروط الاستخدام
+          <span>القواعد والأحكام القانونية للمنصة</span>
+        </a>
+      </div>
+
+      <div class="closing">
+        <span>فريق دعم سوقنا في خدمتك دائماً.</span>
+        <a href="/">← العودة إلى الرئيسية</a>
+      </div>
+    </article>
   </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>© سوقنا. جميع الحقوق محفوظة.</span>
+      <div class="site-footer__links">
+        <a href="/safety.html">الأمان</a>
+        <a href="/faq.html">الأسئلة الشائعة</a>
+        <a href="/how-it-works.html">كيف يعمل</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">شروط الاستخدام</a>
+        <a href="/support.html">الدعم</a>
+        <a href="/data-deletion.html">حذف بياناتي</a>
+        <a href="/support.html#contact">تواصل معنا</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

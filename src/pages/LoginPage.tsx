@@ -24,7 +24,9 @@ const LoginPage = () => {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const redirectTo = (location.state as {from?: string} | null)?.from ?? '/';
+  const locationState = location.state as {from?: string; reason?: string} | null;
+  const redirectTo = locationState?.from ?? '/';
+  const loginReason = locationState?.reason;
 
   useSeo({
     title: t('auth.loginTitle'),
@@ -61,6 +63,12 @@ const LoginPage = () => {
         <p className="auth-card__subtitle">{t('auth.loginSubtitle')}</p>
 
         <form className="auth-card__form" onSubmit={submit} noValidate>
+          {loginReason === 'contact' && !formError ? (
+            <p className="auth-alert auth-alert--info" role="status">
+              {t('auth.loginReasonContact')}
+            </p>
+          ) : null}
+
           {formError ? (
             <p className="auth-alert" role="alert">
               {formError}
