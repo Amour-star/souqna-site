@@ -25,12 +25,20 @@ export interface CategoryTabsProps {
   isLoading?: boolean;
   /** Loading skeleton state for the active category's subcategories drawer. */
   subCategoriesLoading?: boolean;
+  /** Error state when subcategories fail to load. */
+  subCategoriesError?: boolean;
+  /** Retry callback when subcategories fail to load. */
+  onRetrySubCategories?: () => void;
   /** Whether selecting a subcategory renders a <Link> (homepage) or triggers a callback (filters). */
   mode?: 'select' | 'link';
   /** Called when a category tab is clicked (or undefined for the "All" tab). */
   onSelectCategory: (categoryId: string | undefined) => void;
   /** Called when a subcategory is clicked in `select` mode. */
   onSelectSubCategory?: (subCategoryId: string | undefined) => void;
+  /** Whether clicking the already-selected subcategory toggles it off (default true). */
+  allowDeselectSub?: boolean;
+  /** Keep subcategories in a wrapping grid even on mobile (useful inside the ad composer). */
+  wrapSubcategories?: boolean;
   /** Whether the subcategories panel starts extended when a category is selected. */
   defaultOpen?: boolean;
   /** Optional link to view all listings in the selected category (used in `link` mode). */
@@ -39,6 +47,8 @@ export interface CategoryTabsProps {
   subCategoryHref?: (categoryId: string, subCategoryId: string) => string;
   /** Hide the "All in category" option inside the subcategory drawer (e.g. when posting an ad). */
   hideAllSubOption?: boolean;
+  /** Hide existing listing counts inside subcategory pills (e.g. when posting a new ad). */
+  hideSubCounts?: boolean;
 }
 
 /**
@@ -54,13 +64,18 @@ export const CategoryTabs = ({
   allTabLabel,
   isLoading = false,
   subCategoriesLoading = false,
+  subCategoriesError = false,
+  onRetrySubCategories,
   mode = 'select',
   onSelectCategory,
   onSelectSubCategory,
+  allowDeselectSub = true,
+  wrapSubcategories = false,
   defaultOpen = true,
   categoryHref = id => `/category/${id}`,
   subCategoryHref = (catId, subId) => `/category/${catId}/${subId}`,
   hideAllSubOption = false,
+  hideSubCounts = false,
 }: CategoryTabsProps) => {
   const {t, i18n} = useTranslation();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -202,7 +217,8 @@ export const CategoryTabs = ({
                 className={`cat-tab${isSelected ? ' cat-tab--active' : ''}`}
                 onClick={() => {
                   if (isSelected) {
-                    setDrawerOpen(open => !open);
+                    // When subcategories are required (e.g. SellPage), keep the drawer open on re-tap.
+                    setDrawerOpen(open => (hideAllSubOption ? true : !open));
                   } else {
                     onSelectCategory(id);
                     setDrawerOpen(true);
@@ -290,7 +306,10 @@ export const CategoryTabs = ({
 
           {drawerOpen ? (
             <div className="subcat-drawer__body">
-              <div className="subcat-drawer__grid">
+              <div
+                className={`subcat-drawer__grid${
+                  wrapSubcategories ? ' subcat-drawer__grid--wrap' : ''
+                }`}>
                 {mode === 'select' && !hideAllSubOption && !trimmedQuery ? (
                   <button
                     type="button"
@@ -330,10 +349,12 @@ export const CategoryTabs = ({
                       className={`subcat-item${isSubSelected ? ' subcat-item--active' : ''}`}
                       aria-pressed={isSubSelected}
                       onClick={() =>
-                        onSelectSubCategory?.(isSubSelected ? undefined : subId)
+                        onSelectSubCategory?.(
+                          isSubSelected && allowDeselectSub ? undefined : subId,
+                        )
                       }>
                       <span className="subcat-item__name">{subName}</span>
-                      {count !== null && count > 0 ? (
+                      {!hideSubCounts && count !== null && count > 0 ? (
                         <span className="subcat-item__count">{count}</span>
                       ) : null}
                     </button>
@@ -368,6 +389,20 @@ export const CategoryTabs = ({
         </div>
       ) : activeCatId && subCategoriesLoading && drawerOpen ? (
         <SubcategoryDrawerSkeleton />
+      ) : activeCatId && subCategoriesError && drawerOpen ? (
+        <div className="subcat-drawer subcat-drawer--error" role="alert">
+          <div className="subcat-drawer__error">
+            <span>{t('sell.subCategoriesLoadError')}</span>
+            {onRetrySubCategories ? (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={onRetrySubCategories}>
+                {t('common.retry')}
+              </button>
+            ) : null}
+          </div>
+        </div>
       ) : null}
     </section>
   );

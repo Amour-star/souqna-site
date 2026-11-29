@@ -76,6 +76,14 @@ a:hover { text-decoration: underline; }
 
 img { max-width: 100%; }
 
+a,
+button,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -148,9 +156,16 @@ input, select, textarea {
   .page { padding-block: var(--space-5) var(--space-7); }
 }
 
-/* Mobile browsers get a bottom tab bar; keep content clear of it. */
+/* Mobile browsers get a bottom tab bar; keep content clear of it and prevent iOS focus zoom. */
 @media (max-width: 899px) {
-  body { padding-bottom: var(--bottom-nav-height); }
+  body {
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  }
+  .input,
+  .select,
+  .textarea {
+    font-size: 16px;
+  }
 }
 
 .stack { display: flex; flex-direction: column; gap: var(--space-4); }

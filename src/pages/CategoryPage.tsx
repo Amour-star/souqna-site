@@ -6,6 +6,7 @@ import {useCategories, useSubCategories} from '@/hooks/useCategories';
 import {useProductSearch} from '@/hooks/useProductSearch';
 import {useSearchFilters} from '@/hooks/useSearchFilters';
 import {Filters} from '@/components/listing/Filters';
+import {MobileFilterDrawer} from '@/components/listing/MobileFilterDrawer';
 import {ListingGrid, ListingGridSkeleton} from '@/components/listing/ListingCard';
 import {CategoryTabs} from '@/components/category/CategoryTabs';
 import {ActiveFiltersBar} from '@/components/category/ActiveFiltersBar';
@@ -162,16 +163,20 @@ const CategoryPage = () => {
                 : t('search.showFilters')}
           </Button>
 
-          <div
+          <MobileFilterDrawer
             id="category-filters-panel"
-            className={`filters-panel${filtersOpen ? ' filters-panel--open' : ''}`}>
+            open={filtersOpen}
+            activeCount={activeCount}
+            resultsCount={query.isLoading ? undefined : total}
+            onClose={() => setFiltersOpen(false)}
+            onClear={handleClearAll}>
             <Filters
               value={filters}
               onChange={setFilters}
               onClear={handleClearAll}
               onSelectCategory={navigateTaxonomy}
             />
-          </div>
+          </MobileFilterDrawer>
         </div>
 
         <div>

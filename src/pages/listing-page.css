@@ -13,17 +13,23 @@
 .listing-detail__header h1 { margin-block: var(--space-3) var(--space-2); }
 .listing-detail__price {
   margin: 0 0 var(--space-2);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--brand-dark);
+}
+@media (min-width: 600px) {
+  .listing-detail__price { font-size: 1.75rem; }
 }
 .listing-detail__negotiable { font-size: 0.875rem; font-weight: 500; color: var(--text-muted); }
 
 .listing-detail__section {
-  padding: var(--space-5);
+  padding: var(--space-4);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+}
+@media (min-width: 600px) {
+  .listing-detail__section { padding: var(--space-5); }
 }
 .listing-detail__section h2 { font-size: 1.0625rem; }
 .listing-detail__meta { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -96,5 +102,73 @@
 .seller-card__name { margin: 0; font-weight: 700; }
 .seller-card__verified { color: var(--success); margin-inline-start: 4px; }
 
-.listing-detail__similar { margin-top: var(--space-7); }
+.listing-detail__similar {
+  margin-top: var(--space-7);
+}
 .listing-detail__login-note { margin: 0; text-align: center; }
+
+/* ---- Sticky thumb-zone seller contact bar on mobile & tablet (< 1000px) ---- */
+.listing-mobile-cta {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+}
+.listing-mobile-cta__price {
+  min-width: 0;
+  max-width: 40%;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--brand-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.listing-mobile-cta__actions {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.listing-mobile-cta__primary {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 46px;
+  padding-inline: var(--space-3);
+  font-size: 0.9375rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.listing-mobile-cta__call {
+  width: 46px;
+  min-height: 46px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+@media (max-width: 999px) {
+  .listing-detail__similar {
+    padding-bottom: 76px;
+  }
+}
+@media (min-width: 900px) and (max-width: 999px) {
+  .listing-mobile-cta {
+    inset-block-end: 0;
+    padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 1000px) {
+  .listing-mobile-cta {
+    display: none;
+  }
+}

@@ -25,7 +25,9 @@ export const Header = () => {
   const [term, setTerm] = useState(searchParams.get('q') ?? '');
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const categoriesNavRef = useRef<HTMLElement>(null);
 
   // Keep the header input in step with the URL when the route changes.
@@ -36,7 +38,18 @@ export const Header = () => {
   useEffect(() => {
     setMenuOpen(false);
     setMegaOpen(false);
+    setMobileSearchOpen(false);
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!mobileSearchOpen) return undefined;
+    searchInputRef.current?.focus();
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileSearchOpen(false);
+    };
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, [mobileSearchOpen]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -74,22 +87,40 @@ export const Header = () => {
     event.preventDefault();
     const params = new URLSearchParams();
     if (term.trim()) params.set('q', term.trim());
+    setMobileSearchOpen(false);
     navigate(`/search${params.toString() ? `?${params}` : ''}`);
+  };
+
+  const handleMobileSearchToggle = () => {
+    if (location.pathname === '/search') {
+      const pageInput = document.getElementById('search-page-input') as HTMLInputElement | null;
+      if (pageInput) {
+        pageInput.scrollIntoView({behavior: 'smooth', block: 'center'});
+        pageInput.focus();
+        return;
+      }
+    }
+    setMenuOpen(false);
+    setMobileSearchOpen(open => !open);
   };
 
   return (
     <header className="site-header">
       <div className="container site-header__inner">
         <Link to="/" className="site-header__brand" aria-label="Souqna">
-          <img src="/logo.png" alt="" width={36} height={36} />
+          <img src="/logo.png" alt="" width={34} height={34} />
           <span>Souqna</span>
         </Link>
 
-        <form className="site-header__search" role="search" onSubmit={submitSearch}>
+        <form
+          className={`site-header__search${mobileSearchOpen ? ' site-header__search--open' : ''}`}
+          role="search"
+          onSubmit={submitSearch}>
           <label className="sr-only" htmlFor="header-search">
             {t('common.searchLabel')}
           </label>
           <input
+            ref={searchInputRef}
             id="header-search"
             className="input site-header__search-input"
             type="search"
@@ -104,6 +135,15 @@ export const Header = () => {
         </form>
 
         <nav className="site-header__actions" aria-label={t('nav.account')}>
+          <button
+            type="button"
+            className="icon-btn site-header__search-toggle"
+            aria-expanded={mobileSearchOpen}
+            aria-label={t('common.searchLabel')}
+            onClick={handleMobileSearchToggle}>
+            <span aria-hidden="true">{mobileSearchOpen ? '✕' : '🔎'}</span>
+          </button>
+
           <NavLink to="/sell" className="btn btn--primary btn--sm site-header__sell">
             + {t('nav.sell')}
           </NavLink>

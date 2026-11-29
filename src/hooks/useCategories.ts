@@ -1,7 +1,12 @@
 import {useMemo} from 'react';
-import {useQuery} from '@tanstack/react-query';
+import {useQuery, useQueryClient} from '@tanstack/react-query';
 import {fetchAllSubCategories, fetchCategories, fetchSubCategories} from '@/lib/api/catalog';
-import {groupSubCategoriesByCategory, sortCategoriesByPriority} from '@/lib/categories';
+import {
+  groupSubCategoriesByCategory,
+  sortCategoriesByPriority,
+  subCategoryParentId,
+} from '@/lib/categories';
+import type {SubCategory} from '@/types';
 
 /** Category taxonomy, cached for the session — sorted with Properties & Vehicles first. */
 export const useCategories = () => {
@@ -25,17 +30,32 @@ export const useCategories = () => {
 };
 
 export const useSubCategories = (categoryId?: string | null) => {
+  const queryClient = useQueryClient();
+  const normalizedId = categoryId ? String(categoryId) : null;
+
   const query = useQuery({
-    queryKey: ['subcategories', categoryId],
-    queryFn: () => fetchSubCategories(categoryId as string),
-    enabled: Boolean(categoryId),
+    queryKey: ['subcategories', normalizedId],
+    queryFn: () => fetchSubCategories(normalizedId as string),
+    enabled: Boolean(normalizedId),
     staleTime: 10 * 60 * 1000,
   });
 
+  const cachedAll = queryClient.getQueryData<SubCategory[]>(['all-subcategories']);
+  const cachedForCategory = useMemo(() => {
+    if (!normalizedId || !cachedAll?.length) return [];
+    return cachedAll.filter(
+      sub => sub.status !== 0 && subCategoryParentId(sub) === normalizedId,
+    );
+  }, [cachedAll, normalizedId]);
+
+  const subCategories =
+    query.data && query.data.length > 0 ? query.data : cachedForCategory;
+
   return {
-    subCategories: query.data ?? [],
-    isLoading: query.isLoading,
-    isError: query.isError,
+    subCategories,
+    isLoading: query.isLoading && subCategories.length === 0,
+    isError: query.isError && subCategories.length === 0,
+    refetch: query.refetch,
   };
 };
 

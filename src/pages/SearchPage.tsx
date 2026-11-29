@@ -13,6 +13,7 @@ import {
 import {useProductSearch} from '@/hooks/useProductSearch';
 import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {Filters} from '@/components/listing/Filters';
+import {MobileFilterDrawer} from '@/components/listing/MobileFilterDrawer';
 import {ListingGrid, ListingGridSkeleton} from '@/components/listing/ListingCard';
 import {CategoryTabs} from '@/components/category/CategoryTabs';
 import {ActiveFiltersBar} from '@/components/category/ActiveFiltersBar';
@@ -193,11 +194,15 @@ const SearchPage = () => {
                 : t('search.showFilters')}
           </Button>
 
-          <div
+          <MobileFilterDrawer
             id="filters-panel"
-            className={`filters-panel${filtersOpen ? ' filters-panel--open' : ''}`}>
+            open={filtersOpen}
+            activeCount={activeCount}
+            resultsCount={query.isLoading ? undefined : total}
+            onClose={() => setFiltersOpen(false)}
+            onClear={clearFilters}>
             <Filters value={filters} onChange={setFilters} onClear={clearFilters} />
-          </div>
+          </MobileFilterDrawer>
         </div>
 
         <div>

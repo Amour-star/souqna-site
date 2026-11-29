@@ -44,6 +44,8 @@ export interface ValidationContext {
   form: ListingFormValues;
   imageCount: number;
   hasSubCategories: boolean;
+  /** True while subcategories for the selected category are still loading. */
+  subCategoriesLoading?: boolean;
   categoryFields: CategoryField[];
   /** Resolves a category field's display label in the active language. */
   fieldLabel?: (field: CategoryField) => string;
@@ -89,12 +91,13 @@ export const validateListingStep = (
   step: number,
   context: ValidationContext,
 ): ListingErrors => {
-  const {form, imageCount, hasSubCategories, categoryFields, fieldLabel} = context;
+  const {form, imageCount, hasSubCategories, subCategoriesLoading, categoryFields, fieldLabel} =
+    context;
   const errors: ListingErrors = {};
 
   if (step === STEP.CATEGORY) {
     if (!form.categoryID) errors.categoryID = {key: 'sell.error.category'};
-    if (hasSubCategories && !form.subCategoryID) {
+    if ((hasSubCategories || subCategoriesLoading) && !form.subCategoryID) {
       errors.subCategoryID = {key: 'sell.error.subCategory'};
     }
   }

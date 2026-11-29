@@ -4,7 +4,7 @@ import {useTranslation} from 'react-i18next';
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {useSeo} from '@/hooks/useSeo';
 import {useAuth} from '@/lib/auth/AuthContext';
-import {useCategories, useSubCategories} from '@/hooks/useCategories';
+import {useAllSubCategories, useCategories, useSubCategories} from '@/hooks/useCategories';
 import {useToast} from '@/components/ui/ToastProvider';
 import {
   createProduct,
@@ -48,6 +48,12 @@ import {
   type ListingErrors,
   type ListingFormValues,
 } from '@/lib/listingForm';
+import {localizedField} from '@/lib/i18n';
+import {
+  predictCategories,
+  predictSubCategoryWithinCategory,
+  type CategoryPrediction,
+} from '@/lib/categoryPredictor';
 import type {CategoryField} from '@/types';
 import './sell.css';
 
@@ -119,13 +125,65 @@ const SellPage = () => {
   const [sellerType, setSellerType] = useState<1 | 2>(1);
   const [sellerError, setSellerError] = useState<string | null>(null);
   const [switching, setSwitching] = useState(false);
+  const [userManualCategory, setUserManualCategory] = useState(isEditing);
+  const [userManualSubCategory, setUserManualSubCategory] = useState(isEditing);
+  const [autoPredicted, setAutoPredicted] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const {categories} = useCategories();
-  const {subCategories} = useSubCategories(form.categoryID || null);
+  const {categories, isLoading: categoriesLoading} = useCategories();
+  const {byCategoryId, isLoading: allSubsLoading} = useAllSubCategories();
+  const {
+    subCategories: fetchedSubCategories,
+    isLoading: subCategoriesQueryLoading,
+    isError: subCategoriesQueryError,
+    refetch: refetchSubCategories,
+  } = useSubCategories(form.categoryID || null);
+
+  const subCategories = useMemo(() => {
+    if (!form.categoryID) return [];
+    if (fetchedSubCategories.length > 0) return fetchedSubCategories;
+    return byCategoryId[String(form.categoryID)] ?? [];
+  }, [form.categoryID, fetchedSubCategories, byCategoryId]);
+
+  const predictionSubMap = useMemo(() => {
+    if (!form.categoryID || subCategories.length === 0) return byCategoryId;
+    return {...byCategoryId, [String(form.categoryID)]: subCategories};
+  }, [byCategoryId, form.categoryID, subCategories]);
+
+  const subCategoriesLoading =
+    Boolean(form.categoryID) &&
+    subCategories.length === 0 &&
+    (subCategoriesQueryLoading || allSubsLoading);
+
+  const subCategoriesError =
+    Boolean(form.categoryID) && subCategories.length === 0 && subCategoriesQueryError;
+
+  const predictions = useMemo(
+    () =>
+      predictCategories(
+        {
+          title: form.name,
+          description: form.description,
+          preferredCategoryId: userManualCategory ? form.categoryID : undefined,
+          limit: 3,
+        },
+        categories,
+        predictionSubMap,
+      ),
+    [
+      form.name,
+      form.description,
+      form.categoryID,
+      userManualCategory,
+      categories,
+      predictionSubMap,
+    ],
+  );
+
+  const topPrediction = predictions[0] ?? null;
 
   const categoryFields: CategoryField[] = useMemo(() => {
-    const category = categories.find(entry => entry.id === form.categoryID);
+    const category = categories.find(entry => String(entry.id) === String(form.categoryID));
     return Array.isArray(category?.fields) ? category!.fields! : [];
   }, [categories, form.categoryID]);
 
@@ -246,15 +304,90 @@ const SellPage = () => {
     [],
   );
 
-  const update = <K extends keyof SellForm>(key: K, value: SellForm[K]) => {
+  const update = useCallback(<K extends keyof SellForm>(key: K, value: SellForm[K]) => {
     setForm(current => ({...current, [key]: value}));
+    setSaveFailure(null);
     setErrors(current => {
       if (!current[key as string]) return current;
       const next = {...current};
       delete next[key as string];
       return next;
     });
-  };
+  }, []);
+
+  const applyPrediction = useCallback(
+    (prediction: CategoryPrediction, manualSelection: boolean) => {
+      const nextCatId = String(prediction.category.id);
+      const nextSubId = prediction.subCategory ? String(prediction.subCategory.id) : '';
+      setForm(current => {
+        const categoryChanged = String(current.categoryID) !== nextCatId;
+        if (!categoryChanged && String(current.subCategoryID) === nextSubId) {
+          return current;
+        }
+        return {
+          ...current,
+          categoryID: nextCatId,
+          subCategoryID: nextSubId,
+          customFields: categoryChanged ? {} : current.customFields,
+        };
+      });
+      setSaveFailure(null);
+      setErrors(current => {
+        if (!current.categoryID && !current.subCategoryID) return current;
+        const next = {...current};
+        delete next.categoryID;
+        delete next.subCategoryID;
+        return next;
+      });
+      if (manualSelection) {
+        setUserManualCategory(true);
+        setUserManualSubCategory(Boolean(nextSubId));
+        setAutoPredicted(false);
+      } else {
+        setAutoPredicted(true);
+      }
+    },
+    [],
+  );
+
+  // Auto-predict category & subcategory from the offer title on Step 1 when the
+  // user hasn't manually locked their own choice yet.
+  useEffect(() => {
+    if (isEditing || step !== STEP.CATEGORY || !topPrediction) return;
+    if (topPrediction.confidence === 'low') return;
+
+    if (!userManualCategory) {
+      applyPrediction(topPrediction, false);
+      return;
+    }
+
+    if (
+      form.categoryID &&
+      !form.subCategoryID &&
+      !userManualSubCategory &&
+      String(topPrediction.category.id) === String(form.categoryID) &&
+      topPrediction.subCategory
+    ) {
+      applyPrediction(topPrediction, false);
+    }
+  }, [
+    isEditing,
+    step,
+    topPrediction,
+    userManualCategory,
+    userManualSubCategory,
+    form.categoryID,
+    form.subCategoryID,
+    applyPrediction,
+  ]);
+
+  // If a chosen category has only one active subcategory (e.g. Spare Parts),
+  // pre-select it automatically so the user doesn't have to make a trivial tap.
+  useEffect(() => {
+    if (form.categoryID && !form.subCategoryID && subCategories.length === 1) {
+      update('subCategoryID', String(subCategories[0].id));
+    }
+  }, [form.categoryID, form.subCategoryID, subCategories, update]);
 
   const addFiles = useCallback(
     async (fileList: FileList | null) => {
@@ -318,6 +451,7 @@ const SellPage = () => {
     form,
     imageCount: images.length,
     hasSubCategories: subCategories.length > 0,
+    subCategoriesLoading,
     categoryFields,
     fieldLabel: (field: CategoryField) =>
       (i18n.language === 'ar' && field.ar_label ? field.ar_label : field.label) ||
@@ -516,6 +650,9 @@ const SellPage = () => {
                 setForm(EMPTY_FORM);
                 setImages([]);
                 setStep(0);
+                setUserManualCategory(false);
+                setUserManualSubCategory(false);
+                setAutoPredicted(false);
               }}>
               {t('sell.postAnother')}
             </Button>
@@ -558,6 +695,9 @@ const SellPage = () => {
               setImages([]);
               setStep(0);
               setDraftRestored(false);
+              setUserManualCategory(false);
+              setUserManualSubCategory(false);
+              setAutoPredicted(false);
               try {
                 window.localStorage.removeItem(DRAFT_KEY);
               } catch {
@@ -573,6 +713,106 @@ const SellPage = () => {
         {/* Step 1 — category */}
         {step === 0 ? (
           <div className="stack">
+            <div className="sell-predictor">
+              <Field
+                label={t('sell.predictLabel')}
+                htmlFor="sell-quick-title"
+                hint={t('sell.predictHint')}>
+                <Input
+                  id="sell-quick-title"
+                  value={form.name}
+                  maxLength={255}
+                  placeholder={t('sell.predictPlaceholder')}
+                  onChange={event => update('name', event.target.value)}
+                />
+              </Field>
+
+              {predictions.length > 0 ? (
+                <div className="sell-prediction-card" role="status" aria-live="polite">
+                  {(() => {
+                    const top = predictions[0];
+                    const topCatName = localizedField(top.category, 'name', i18n.language);
+                    const topSubName = top.subCategory
+                      ? localizedField(top.subCategory, 'name', i18n.language)
+                      : '';
+                    const topIsSelected =
+                      String(form.categoryID) === String(top.category.id) &&
+                      String(form.subCategoryID) === String(top.subCategory?.id ?? '');
+                    const alternatives = predictions.slice(1);
+
+                    return (
+                      <>
+                        <div className="sell-prediction-card__row">
+                          <div className="sell-prediction-card__summary">
+                            <span className="badge badge--brand">
+                              {topIsSelected && autoPredicted
+                                ? `✨ ${t('sell.predictAutoApplied')}`
+                                : `✨ ${t('sell.predictSuggested')}`}
+                            </span>
+                            <strong className="sell-prediction-card__path">
+                              {topCatName}
+                              {topSubName ? ` › ${topSubName}` : ''}
+                            </strong>
+                          </div>
+
+                          {!topIsSelected ? (
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => applyPrediction(top, true)}>
+                              {t('sell.predictApply')}
+                            </Button>
+                          ) : null}
+                        </div>
+
+                        {topIsSelected && autoPredicted ? (
+                          <p className="sell-prediction-card__hint">
+                            {t('sell.predictChangeHint')}
+                          </p>
+                        ) : null}
+
+                        {alternatives.length > 0 ? (
+                          <div className="sell-prediction-card__alts">
+                            <span className="sell-prediction-card__alts-label">
+                              {t('sell.predictAlternatives')}
+                            </span>
+                            <div className="sell-prediction-card__chips">
+                              {alternatives.map(alt => {
+                                const altCatId = String(alt.category.id);
+                                const altSubId = alt.subCategory ? String(alt.subCategory.id) : '';
+                                const isCurrent =
+                                  String(form.categoryID) === altCatId &&
+                                  String(form.subCategoryID) === altSubId;
+                                const label = [
+                                  localizedField(alt.category, 'name', i18n.language),
+                                  alt.subCategory
+                                    ? localizedField(alt.subCategory, 'name', i18n.language)
+                                    : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' › ');
+
+                                return (
+                                  <button
+                                    key={`${altCatId}:${altSubId}`}
+                                    type="button"
+                                    className={`chip${isCurrent ? ' chip--active' : ''}`}
+                                    aria-pressed={isCurrent}
+                                    onClick={() => applyPrediction(alt, true)}>
+                                    {label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ) : null}
+                      </>
+                    );
+                  })()}
+                </div>
+              ) : null}
+            </div>
+
             <p className="field__hint">{t('categories.selectCategoryHint')}</p>
 
             <CategoryTabs
@@ -580,14 +820,50 @@ const SellPage = () => {
               activeCategoryId={form.categoryID || undefined}
               activeSubCategoryId={form.subCategoryID || undefined}
               subCategories={subCategories}
+              isLoading={categoriesLoading}
+              subCategoriesLoading={subCategoriesLoading}
+              subCategoriesError={subCategoriesError}
+              onRetrySubCategories={() => void refetchSubCategories()}
               hideAllSubOption
+              hideSubCounts
+              allowDeselectSub={false}
+              wrapSubcategories
               onSelectCategory={nextId => {
-                update('categoryID', nextId ?? '');
-                update('subCategoryID', '');
-                // Attribute values belong to the previous category's fields.
+                const chosenId = nextId ?? '';
+                setUserManualCategory(true);
+                setUserManualSubCategory(false);
+                update('categoryID', chosenId);
                 update('customFields', {});
+
+                // Predict best-fitting subcategory within the newly picked category if title/description exist.
+                const nextCategory = categories.find(entry => String(entry.id) === chosenId);
+                const nextSubs = chosenId ? byCategoryId[chosenId] ?? [] : [];
+                const subPreds =
+                  form.name.trim() || form.description.trim()
+                    ? predictSubCategoryWithinCategory(
+                        {title: form.name, description: form.description, limit: 1},
+                        nextCategory,
+                        nextSubs,
+                      )
+                    : [];
+
+                if (subPreds[0]?.subCategory && subPreds[0].confidence !== 'low') {
+                  update('subCategoryID', String(subPreds[0].subCategory.id));
+                  setAutoPredicted(true);
+                } else if (nextSubs.length === 1) {
+                  update('subCategoryID', String(nextSubs[0].id));
+                  setAutoPredicted(false);
+                } else {
+                  update('subCategoryID', '');
+                  setAutoPredicted(false);
+                }
               }}
-              onSelectSubCategory={nextSubId => update('subCategoryID', nextSubId ?? '')}
+              onSelectSubCategory={nextSubId => {
+                setUserManualCategory(true);
+                setUserManualSubCategory(true);
+                setAutoPredicted(false);
+                update('subCategoryID', nextSubId ?? '');
+              }}
             />
 
             {errorText('categoryID') ? (
@@ -704,6 +980,27 @@ const SellPage = () => {
                 onChange={event => update('description', event.target.value)}
               />
             </Field>
+
+            {topPrediction?.subCategory &&
+            topPrediction.confidence === 'high' &&
+            (String(topPrediction.category.id) !== String(form.categoryID) ||
+              String(topPrediction.subCategory.id) !== String(form.subCategoryID)) ? (
+              <div className="sell-prediction-inline" role="status">
+                <div className="sell-prediction-inline__copy">
+                  <span className="small muted">{t('sell.predictDetailsHint')}</span>
+                  <strong>
+                    {localizedField(topPrediction.category, 'name', i18n.language)} ›{' '}
+                    {localizedField(topPrediction.subCategory, 'name', i18n.language)}
+                  </strong>
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => applyPrediction(topPrediction, true)}>
+                  {t('sell.predictSwitch')}
+                </Button>
+              </div>
+            ) : null}
 
             <div className="sell-row">
               <Field label={t('sell.priceLabel')} htmlFor="sell-price" error={errorText('price')} required>

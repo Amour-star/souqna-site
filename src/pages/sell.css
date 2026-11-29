@@ -58,7 +58,10 @@
 }
 
 .sell-panel { display: flex; flex-direction: column; gap: var(--space-5); }
-.sell-row { display: grid; gap: var(--space-3); grid-template-columns: 2fr 1fr; }
+.sell-row { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 480px) {
+  .sell-row { grid-template-columns: 2fr 1fr; }
+}
 
 .sell-actions {
   display: flex;
@@ -128,14 +131,17 @@
   background: rgba(15, 23, 42, 0.66);
 }
 .photo-grid__actions button {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border: none;
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
+}
+@media (min-width: 600px) {
+  .photo-grid__actions button { width: 30px; height: 30px; font-size: 0.75rem; }
 }
 .photo-grid__actions button:disabled { opacity: 0.35; cursor: not-allowed; }
 
@@ -172,6 +178,92 @@
 }
 .sell-save-error p { margin: 0; }
 
+/* ---- Smart category & subcategory prediction ---- */
+.sell-predictor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.sell-prediction-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-lg);
+  background: var(--brand-soft);
+}
+.sell-prediction-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.sell-prediction-card__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.sell-prediction-card__path {
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+.sell-prediction-card__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.sell-prediction-card__alts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
+}
+.sell-prediction-card__alts-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.sell-prediction-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+@media (max-width: 599px) {
+  .sell-predictor {
+    gap: var(--space-2);
+  }
+  .sell-prediction-card {
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-1);
+  }
+  .sell-prediction-card__alts {
+    padding-top: var(--space-1);
+    gap: var(--space-1);
+  }
+}
+.sell-prediction-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+}
+.sell-prediction-inline__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 /* ---- Step 1 category & subcategory visual selector ---- */
 .sell-taxonomy-group {
   display: flex;
@@ -195,7 +287,7 @@
 .sell-cat-grid {
   display: grid;
   gap: var(--space-2);
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (min-width: 600px) {
   .sell-cat-grid {

@@ -473,6 +473,49 @@ const ListingPage = () => {
         )}
       </section>
 
+      <div className="listing-mobile-cta" role="region" aria-label={t('listing.seller')}>
+        <div className="listing-mobile-cta__price">
+          <span>{price ?? t('listing.priceOnRequest')}</span>
+        </div>
+        <div className="listing-mobile-cta__actions">
+          {isOwner ? (
+            <Link className="btn btn--primary listing-mobile-cta__primary" to={`/sell/${product.id}`}>
+              {t('myListings.edit')}
+            </Link>
+          ) : (
+            <>
+              <Button
+                variant="primary"
+                className="listing-mobile-cta__primary"
+                loading={contacting}
+                onClick={contactSeller}>
+                💬 {isAuthenticated ? t('listing.messageSeller') : t('listing.loginToMessage')}
+              </Button>
+              {phone ? (
+                isAuthenticated && showPhone ? (
+                  <a
+                    className="btn btn--secondary listing-mobile-cta__call"
+                    href={`tel:${phone}`}
+                    aria-label={phone}>
+                    📞
+                  </a>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    className="listing-mobile-cta__call"
+                    aria-label={
+                      isAuthenticated ? t('listing.showPhone') : t('listing.loginToCall')
+                    }
+                    onClick={handleCallSeller}>
+                    📞
+                  </Button>
+                )
+              ) : null}
+            </>
+          )}
+        </div>
+      </div>
+
       <Modal
         open={reportOpen}
         onClose={() => setReportOpen(false)}
