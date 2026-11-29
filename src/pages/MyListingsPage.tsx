@@ -19,6 +19,7 @@ import {
   productViews,
   relativeTime,
 } from '@/lib/format';
+import {haptics} from '@/lib/haptics';
 import {localizedField} from '@/lib/i18n';
 import {
   CARD_EASE,
@@ -28,6 +29,7 @@ import {
   cardEntryTransition,
 } from '@/lib/motion';
 import {CategoryTabs} from '@/components/category/CategoryTabs';
+import {MyListingsListSkeleton} from '@/components/listing/PageSkeletons';
 import {Badge, Button, EmptyState, ErrorState, Modal, Skeleton} from '@/components/ui';
 import type {Category, Product, SubCategory} from '@/types';
 import './my-listings.css';
@@ -146,11 +148,15 @@ const MyListingsPage = () => {
   const removal = useMutation({
     mutationFn: (product: Product) => deleteProduct(product.id),
     onSuccess: () => {
+      haptics.success();
       show(t('myListings.deleted'), 'success');
       void queryClient.invalidateQueries({queryKey: ['my-products']});
       void queryClient.invalidateQueries({queryKey: ['products']});
     },
-    onError: error => show(errorMessage(error), 'error'),
+    onError: error => {
+      haptics.error();
+      show(errorMessage(error), 'error');
+    },
     onSettled: () => setPendingDelete(null),
   });
 
@@ -158,10 +164,14 @@ const MyListingsPage = () => {
     mutationFn: ({product, status}: {product: Product; status: number}) =>
       updateProductStatus(product.id, status),
     onSuccess: () => {
+      haptics.success();
       void queryClient.invalidateQueries({queryKey: ['my-products']});
       void queryClient.invalidateQueries({queryKey: ['products']});
     },
-    onError: error => show(errorMessage(error), 'error'),
+    onError: error => {
+      haptics.error();
+      show(errorMessage(error), 'error');
+    },
   });
 
   const bulkReassign = useMutation({
@@ -190,11 +200,13 @@ const MyListingsPage = () => {
 
       const handledCount = result.succeededIds.length + result.skippedIds.length;
       if (result.failed.length === 0) {
+        haptics.success();
         show(t('myListings.reassignSuccess', {count: handledCount}), 'success');
         setReassignOpen(false);
         setSelectedIds(new Set());
         setBulkMode(false);
       } else if (handledCount > 0) {
+        haptics.warning();
         setSelectedIds(new Set(result.failed.map(entry => String(entry.id))));
         setReassignOpen(false);
         show(
@@ -205,12 +217,14 @@ const MyListingsPage = () => {
           'error',
         );
       } else {
+        haptics.error();
         const firstError = result.failed[0]?.error;
         setReassignError(firstError ? errorMessage(firstError) : t('myListings.reassignFailed'));
         show(t('myListings.reassignFailed'), 'error');
       }
     },
     onError: error => {
+      haptics.error();
       const msg = errorMessage(error);
       setReassignError(msg);
       show(msg, 'error');
@@ -221,6 +235,7 @@ const MyListingsPage = () => {
   });
 
   const shareListing = async (product: Product) => {
+    haptics.light();
     const url = `${SITE_URL}${listingPath(product)}`;
     try {
       await navigator.clipboard.writeText(url);
@@ -231,11 +246,13 @@ const MyListingsPage = () => {
   };
 
   const handleTabChange = (nextTab: TabKey) => {
+    haptics.selection();
     setTab(nextTab);
     setSelectedIds(new Set());
   };
 
   const toggleBulkMode = () => {
+    haptics.selection();
     if (bulkMode) {
       setBulkMode(false);
       setSelectedIds(new Set());
@@ -245,6 +262,7 @@ const MyListingsPage = () => {
   };
 
   const toggleSelectItem = (id: string) => {
+    haptics.selection();
     setSelectedIds(previous => {
       const next = new Set(previous);
       if (next.has(id)) {
@@ -291,13 +309,16 @@ const MyListingsPage = () => {
 
   const handleApplyReassign = () => {
     if (!targetCategoryId) {
+      haptics.error();
       setReassignError(t('myListings.reassignPickCategory'));
       return;
     }
     if (!loadingTargetSubs && targetSubCategories.length > 0 && !targetSubCategoryId) {
+      haptics.error();
       setReassignError(t('myListings.reassignPickSubCategory'));
       return;
     }
+    haptics.light();
     setReassignError(null);
     bulkReassign.mutate({
       items: selectedListings,
@@ -437,16 +458,7 @@ const MyListingsPage = () => {
         {query.isError ? (
           <ErrorState onRetry={() => void query.refetch()} />
         ) : query.isLoading ? (
-          Array.from({length: 3}, (_, index) => (
-            <div key={index} className="my-listing card">
-              <Skeleton height={110} width={150} />
-              <div className="stack" style={{flex: 1}}>
-                <Skeleton height={18} width="60%" />
-                <Skeleton height={14} width="35%" />
-                <Skeleton height={14} width="45%" />
-              </div>
-            </div>
-          ))
+          <MyListingsListSkeleton count={4} />
         ) : listings.length ? (
           <AnimatePresence mode="popLayout" initial>
             {listings.map((product, index) => {
@@ -522,6 +534,10 @@ const MyListingsPage = () => {
                           </>
                         ) : null}
                       </>
+                    ) : categoriesLoading && product.categoryID ? (
+                      <span className="my-listing__taxonomy-skeleton" aria-hidden="true">
+                        <Skeleton width={136} height={14} />
+                      </span>
                     ) : (
                       <span>{t('myListings.uncategorized')}</span>
                     )}
@@ -648,6 +664,7 @@ const MyListingsPage = () => {
             activeSubCategoryId={targetSubCategoryId || undefined}
             subCategories={targetSubCategories}
             isLoading={categoriesLoading}
+            subCategoriesLoading={loadingTargetSubs}
             hideAllSubOption
             onSelectCategory={nextCategoryId => {
               setTargetCategoryId(nextCategoryId ?? '');
@@ -693,7 +710,11 @@ const MyListingsPage = () => {
             <Button
               variant="danger"
               loading={removal.isPending}
-              onClick={() => pendingDelete && removal.mutate(pendingDelete)}>
+              onClick={() => {
+                if (!pendingDelete) return;
+                haptics.warning();
+                removal.mutate(pendingDelete);
+              }}>
               {t('myListings.delete')}
             </Button>
           </>

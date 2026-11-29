@@ -100,13 +100,19 @@ const refreshAccessToken = async (): Promise<string | null> => {
   return refreshInFlight;
 };
 
+export interface ApiRequestConfig extends AxiosRequestConfig {
+  _retried?: boolean;
+  /** Suppresses dev console error logging for best-effort or optional fallback requests. */
+  silent?: boolean;
+}
+
 api.interceptors.response.use(
   response => response,
   async (error: AxiosError) => {
-    const original = error.config as (AxiosRequestConfig & {_retried?: boolean}) | undefined;
+    const original = error.config as ApiRequestConfig | undefined;
     const status = error.response?.status;
 
-    if (import.meta.env.DEV) {
+    if (import.meta.env.DEV && !original?.silent) {
       // eslint-disable-next-line no-console
       console.error('[api]', original?.method?.toUpperCase(), original?.url, status ?? 'no response', error.response?.data ?? error.message);
     }

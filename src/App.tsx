@@ -9,7 +9,13 @@ import {MarketplaceBreadcrumbs} from '@/components/layout/MarketplaceBreadcrumbs
 import {BottomNav} from '@/components/layout/BottomNav';
 import {Footer} from '@/components/layout/Footer';
 import {LoadingState} from '@/components/ui';
-import {CategoryPageSkeleton, SearchPageSkeleton} from '@/components/listing/PageSkeletons';
+import {
+  CategoryPageSkeleton,
+  MyListingsPageSkeleton,
+  ProfilePageSkeleton,
+  SearchPageSkeleton,
+  SellerProfilePageSkeleton,
+} from '@/components/listing/PageSkeletons';
 import {routeSkeletonKind} from '@/lib/routeSkeleton';
 import {FEATURES} from '@/lib/config';
 import {RequireAuth} from '@/components/layout/RequireAuth';
@@ -73,6 +79,9 @@ const RouteSuspenseFallback = ({pathname}: {pathname: string}) => {
   const kind = routeSkeletonKind(pathname);
   if (kind === 'search') return <SearchPageSkeleton />;
   if (kind === 'category') return <CategoryPageSkeleton />;
+  if (kind === 'profile') return <ProfilePageSkeleton />;
+  if (kind === 'my-listings') return <MyListingsPageSkeleton />;
+  if (kind === 'seller-profile') return <SellerProfilePageSkeleton />;
   return <LoadingState />;
 };
 
@@ -159,7 +168,7 @@ const AppShell = () => {
               <Route
                 path="/profile"
                 element={
-                  <RequireAuth>
+                  <RequireAuth fallback={<ProfilePageSkeleton />}>
                     <ProfilePage />
                   </RequireAuth>
                 }
@@ -167,7 +176,7 @@ const AppShell = () => {
               <Route
                 path="/profile/listings"
                 element={
-                  <RequireAuth>
+                  <RequireAuth fallback={<MyListingsPageSkeleton />}>
                     <MyListingsPage />
                   </RequireAuth>
                 }

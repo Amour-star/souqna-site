@@ -7,6 +7,7 @@ import {useConversations} from '@/hooks/useUnreadMessages';
 import {useToast} from '@/components/ui/ToastProvider';
 import type {ChatMessage} from '@/lib/chat/chatService';
 import {formatTime, relativeTime} from '@/lib/format';
+import {haptics} from '@/lib/haptics';
 import {Button, EmptyState, ErrorState, LoadingState} from '@/components/ui';
 import './messages.css';
 
@@ -99,7 +100,7 @@ const MessagesPage = () => {
   }, [conversationId, user?.id, messages.length]);
 
   useEffect(() => {
-    threadRef.current?.scrollTo({top: threadRef.current.scrollHeight});
+    threadRef.current?.scrollTo?.({top: threadRef.current.scrollHeight});
   }, [messages]);
 
   const nameFor = (userId: string | null) =>
@@ -112,6 +113,7 @@ const MessagesPage = () => {
 
     setSending(true);
     setDraft('');
+    haptics.messageSent();
     try {
       const {sendMessage} = await import('@/lib/chat/chatService');
       await sendMessage({
@@ -132,6 +134,7 @@ const MessagesPage = () => {
           : {}),
       });
     } catch {
+      haptics.error();
       setDraft(text);
       show(t('messages.sendFailed'), 'error');
     } finally {
@@ -168,7 +171,10 @@ const MessagesPage = () => {
                       className={`conversation${
                         conversation.id === conversationId ? ' conversation--active' : ''
                       }`}
-                      onClick={() => navigate(`/messages/${conversation.id}`)}>
+                      onClick={() => {
+                        haptics.selection();
+                        navigate(`/messages/${conversation.id}`);
+                      }}>
                       <span className="conversation__avatar" aria-hidden="true">
                         {partner.slice(0, 1).toUpperCase()}
                       </span>

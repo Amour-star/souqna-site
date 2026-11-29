@@ -5,6 +5,7 @@ import {addFavorite, fetchFavorites, removeFavorite} from '@/lib/api/favorites';
 import {useAuth} from '@/lib/auth/AuthContext';
 import {useToast} from '@/components/ui/ToastProvider';
 import {errorMessage} from '@/lib/api/errorMessages';
+import {haptics} from '@/lib/haptics';
 import type {Product} from '@/types';
 
 export const favoritesQueryKey = ['favorites'] as const;
@@ -58,6 +59,7 @@ export const useFavorites = () => {
       if (context?.previous) {
         queryClient.setQueryData(favoritesQueryKey, context.previous);
       }
+      haptics.error();
       show(errorMessage(error), 'error');
     },
     onSettled: () => {
@@ -81,6 +83,8 @@ export const useFavorites = () => {
   const toggle = useCallback(
     (product: Product) => {
       const next = !isFavorite(product);
+      if (next) haptics.like();
+      else haptics.unlike();
       mutation.mutate({product, next});
       show(next ? t('favorites.added') : t('favorites.removed'), 'success');
     },

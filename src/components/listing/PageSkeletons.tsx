@@ -1,11 +1,16 @@
 import {useTranslation} from 'react-i18next';
 import {Skeleton} from '@/components/ui';
 import {ListingGridSkeleton} from '@/components/listing/ListingCard';
+import {FEATURES} from '@/lib/config';
 import '@/components/listing/listing.css';
 import '@/components/category/category.css';
+import '@/pages/profile.css';
+import '@/pages/my-listings.css';
 
 const TREE_ROW_WIDTHS = ['58%', '76%', '68%', '82%', '64%', '74%', '60%'];
 const SUBCAT_TILE_WIDTHS = ['66%', '78%', '58%', '72%', '64%', '80%', '62%', '70%'];
+const PROFILE_LINK_LABEL_WIDTHS = ['54%', '46%', '50%', '58%', '44%', '40%'];
+const MY_LISTING_TITLE_WIDTHS = ['72%', '62%', '78%', '66%'];
 
 /**
  * Placeholder drawer matching CategoryTabs' expandable subcategories panel.
@@ -195,6 +200,192 @@ export const CategoryPageSkeleton = ({cardCount = 12}: {cardCount?: number}) => 
           <ResultsToolbarSkeleton />
           <ListingGridSkeleton count={cardCount} />
         </div>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Identity card skeleton matching ProfilePage and SellerProfilePage headers
+ * (64x64 circular avatar, display name, optional subtitle/email, and badges).
+ */
+export const ProfileIdentitySkeleton = ({
+  showEmail = true,
+}: {
+  showEmail?: boolean;
+}) => (
+  <div
+    className="card card--pad profile-identity profile-identity--skeleton"
+    aria-hidden="true">
+    <Skeleton width={64} height={64} radius="50%" />
+    <div className="profile-identity__meta-skeleton">
+      <Skeleton width={176} height={22} />
+      {showEmail ? <Skeleton width={210} height={14} /> : null}
+      <div className="row-wrap">
+        <Skeleton width={108} height={24} radius="999px" />
+        <Skeleton width={138} height={14} />
+      </div>
+    </div>
+  </div>
+);
+
+/**
+ * Full-page skeleton screen for User Profile (/profile).
+ * Mirrors the heading, identity card, and responsive 2-column account link grid.
+ */
+export const ProfilePageSkeleton = ({linkCount = 6}: {linkCount?: number}) => {
+  const {t} = useTranslation();
+
+  return (
+    <div
+      className="container page page-skeleton"
+      role="status"
+      aria-busy="true"
+      aria-label={t('common.loading')}>
+      <span className="sr-only">{t('common.loading')}</span>
+
+      <div className="page-skeleton__heading" aria-hidden="true">
+        <Skeleton width={168} height={32} />
+      </div>
+
+      <ProfileIdentitySkeleton showEmail />
+
+      <div className="profile-links" aria-hidden="true">
+        {Array.from({length: linkCount}, (_, index) => (
+          <div key={index} className="profile-link card profile-link--skeleton">
+            <Skeleton width={40} height={40} radius="var(--radius)" />
+            <div className="profile-link__label-skeleton">
+              <Skeleton
+                width={PROFILE_LINK_LABEL_WIDTHS[index % PROFILE_LINK_LABEL_WIDTHS.length]}
+                height={16}
+              />
+            </div>
+            {index < 3 ? (
+              <div className="profile-link__count-skeleton">
+                <Skeleton width={28} height={20} radius="999px" />
+              </div>
+            ) : null}
+            <Skeleton width={10} height={16} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Full-page skeleton screen for Public Seller Profile (/seller/:sellerId).
+ */
+export const SellerProfilePageSkeleton = ({cardCount = 8}: {cardCount?: number}) => {
+  const {t} = useTranslation();
+
+  return (
+    <div
+      className="container page page-skeleton"
+      role="status"
+      aria-busy="true"
+      aria-label={t('common.loading')}>
+      <span className="sr-only">{t('common.loading')}</span>
+
+      <ProfileIdentitySkeleton showEmail={false} />
+
+      <div className="page-skeleton__heading" aria-hidden="true">
+        <Skeleton width={180} height={24} />
+      </div>
+
+      <ListingGridSkeleton count={cardCount} />
+    </div>
+  );
+};
+
+/**
+ * Single row skeleton matching a seller listing card on MyListingsPage
+ * across mobile (stacked) and desktop (150px media | details | actions).
+ */
+export const MyListingCardSkeleton = ({index = 0}: {index?: number}) => (
+  <div className="my-listing card my-listing--skeleton" aria-hidden="true">
+    <div className="my-listing__media my-listing__media--skeleton">
+      <Skeleton width="100%" height="100%" radius="var(--radius)" />
+    </div>
+
+    <div className="my-listing__body my-listing__body--skeleton">
+      <Skeleton
+        width={MY_LISTING_TITLE_WIDTHS[index % MY_LISTING_TITLE_WIDTHS.length]}
+        height={20}
+      />
+      <Skeleton width="34%" height={18} />
+      <Skeleton width="52%" height={14} />
+      <Skeleton width="44%" height={13} />
+    </div>
+
+    <div className="my-listing__actions my-listing__actions--skeleton">
+      <Skeleton width={92} height={32} />
+      <Skeleton width={92} height={32} />
+      <Skeleton width={92} height={32} />
+    </div>
+  </div>
+);
+
+/**
+ * List of seller listing skeletons used inside MyListingsPage while fetching.
+ */
+export const MyListingsListSkeleton = ({count = 4}: {count?: number}) => {
+  const {t} = useTranslation();
+
+  return (
+    <div
+      className="my-listings my-listings--skeleton"
+      role="status"
+      aria-busy="true"
+      aria-label={t('common.loading')}>
+      <span className="sr-only">{t('common.loading')}</span>
+      {Array.from({length: count}, (_, index) => (
+        <MyListingCardSkeleton key={index} index={index} />
+      ))}
+    </div>
+  );
+};
+
+/**
+ * Full-page skeleton screen for My Listings (/profile/listings).
+ * Mirrors the header, status tabs (when enabled), and listing card rows.
+ */
+export const MyListingsPageSkeleton = ({count = 4}: {count?: number}) => {
+  const {t} = useTranslation();
+
+  return (
+    <div
+      className="container page page-skeleton"
+      role="status"
+      aria-busy="true"
+      aria-label={t('common.loading')}>
+      <span className="sr-only">{t('common.loading')}</span>
+
+      <div className="my-listings-header" aria-hidden="true">
+        <Skeleton width={186} height={32} />
+        <div className="my-listings-header__actions">
+          <Skeleton width={128} height={42} />
+        </div>
+      </div>
+
+      {FEATURES.listingStatus ? (
+        <div className="tabs my-listings-tabs--skeleton" aria-hidden="true">
+          <div className="my-listings-tab--skeleton">
+            <Skeleton width={76} height={16} />
+          </div>
+          <div className="my-listings-tab--skeleton">
+            <Skeleton width={64} height={16} />
+          </div>
+          <div className="my-listings-tab--skeleton">
+            <Skeleton width={72} height={16} />
+          </div>
+        </div>
+      ) : null}
+
+      <div className="my-listings" aria-hidden="true">
+        {Array.from({length: count}, (_, index) => (
+          <MyListingCardSkeleton key={index} index={index} />
+        ))}
       </div>
     </div>
   );

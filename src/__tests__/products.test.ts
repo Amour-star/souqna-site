@@ -7,7 +7,9 @@ vi.mock('@/lib/api/client', () => ({
   getAccessToken: () => null,
 }));
 
-const {searchProducts} = await import('@/lib/api/products');
+const {recordProductView, resetViewTrackingState, searchProducts} = await import(
+  '@/lib/api/products'
+);
 
 const product = (id: string, price: number, createdAt: string, condition?: number) => ({
   id,
@@ -221,5 +223,28 @@ describe('searchProducts currency and attribute filters', () => {
       data: {success: true, totalRecords: 1, data: [{id: 'bad', price: 1, custom_fields: '{not json', created_at: '2026-01-01T00:00:00Z'}]},
     });
     expect((await searchProducts({attrs: {fuel: 'Petrol'}})).data).toEqual([]);
+  });
+});
+
+describe('recordProductView best-effort handling', () => {
+  beforeEach(() => {
+    post.mockReset();
+    resetViewTrackingState();
+  });
+
+  it('marks the request silent and pauses further calls after a 500 server error', async () => {
+    post.mockRejectedValueOnce({response: {status: 500, data: {success: false}}});
+
+    await expect(recordProductView('prod-1', 'anonymous')).resolves.toBeUndefined();
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith(
+      'products/prod-1/view',
+      {viewerKey: 'anonymous', viewer_key: 'anonymous'},
+      expect.objectContaining({silent: true}),
+    );
+
+    // Subsequent visits in the same session skip the failing endpoint cleanly
+    await expect(recordProductView('prod-2', 'anonymous')).resolves.toBeUndefined();
+    expect(post).toHaveBeenCalledTimes(1);
   });
 });

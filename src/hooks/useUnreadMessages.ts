@@ -56,11 +56,12 @@ export const useConversations = () => {
 };
 
 export const useUnreadMessages = () => {
-  const {conversations} = useConversations();
+  const {conversations, isLoading} = useConversations();
   return {
     unreadCount: conversations.reduce(
       (total, conversation) => total + conversation.unreadCount,
       0,
     ),
+    isLoading,
   };
 };

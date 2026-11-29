@@ -9,11 +9,17 @@ import {LoadingState} from '@/components/ui';
  * This is a UX affordance only — every protected action is also authorised
  * server-side by the API, which is the actual security boundary.
  */
-export const RequireAuth = ({children}: {children: ReactNode}) => {
+export const RequireAuth = ({
+  children,
+  fallback,
+}: {
+  children: ReactNode;
+  fallback?: ReactNode;
+}) => {
   const {isAuthenticated, isLoading} = useAuth();
   const location = useLocation();
 
-  if (isLoading) return <LoadingState />;
+  if (isLoading) return <>{fallback ?? <LoadingState />}</>;
 
   if (!isAuthenticated) {
     return (

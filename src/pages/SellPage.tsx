@@ -49,6 +49,7 @@ import {
   type ListingFormValues,
 } from '@/lib/listingForm';
 import {localizedField} from '@/lib/i18n';
+import {haptics} from '@/lib/haptics';
 import {
   predictCategories,
   predictSubCategoryWithinCategory,
@@ -340,6 +341,7 @@ const SellPage = () => {
         return next;
       });
       if (manualSelection) {
+        haptics.selection();
         setUserManualCategory(true);
         setUserManualSubCategory(Boolean(nextSubId));
         setAutoPredicted(false);
@@ -497,6 +499,7 @@ const SellPage = () => {
         : createProduct(input);
     },
     onSuccess: product => {
+      haptics.offerSubmitted();
       try {
         window.localStorage.removeItem(DRAFT_KEY);
       } catch {
@@ -515,6 +518,7 @@ const SellPage = () => {
       setPublishedId(product?.id ?? null);
     },
     onError: error => {
+      haptics.error();
       const failure = classifySaveError(error);
       if (import.meta.env.DEV) {
         // eslint-disable-next-line no-console
@@ -829,6 +833,7 @@ const SellPage = () => {
               allowDeselectSub={false}
               wrapSubcategories
               onSelectCategory={nextId => {
+                haptics.selection();
                 const chosenId = nextId ?? '';
                 setUserManualCategory(true);
                 setUserManualSubCategory(false);
@@ -859,6 +864,7 @@ const SellPage = () => {
                 }
               }}
               onSelectSubCategory={nextSubId => {
+                haptics.selection();
                 setUserManualCategory(true);
                 setUserManualSubCategory(true);
                 setAutoPredicted(false);
@@ -1204,9 +1210,11 @@ const SellPage = () => {
                 const all = validateListing(validationContext());
                 setErrors(all);
                 if (!isValid(all)) {
+                  haptics.error();
                   show(t('sell.error.fixFields'), 'error');
                   return;
                 }
+                haptics.light();
                 mutation.mutate();
               }}>
               {mutation.isPending
@@ -1220,7 +1228,12 @@ const SellPage = () => {
               variant="primary"
               size="lg"
               onClick={() => {
-                if (validateStep(step)) goToStep(1);
+                if (validateStep(step)) {
+                  haptics.light();
+                  goToStep(1);
+                } else {
+                  haptics.error();
+                }
               }}>
               {t('sell.next')}
             </Button>

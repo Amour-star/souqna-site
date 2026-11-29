@@ -5,7 +5,8 @@ import {useSeo} from '@/hooks/useSeo';
 import {fetchSellerDetails, fetchSellerProducts} from '@/lib/api/users';
 import {formatDate, mediaUrl} from '@/lib/format';
 import {ListingGrid, ListingGridSkeleton} from '@/components/listing/ListingCard';
-import {Badge, EmptyState, ErrorState} from '@/components/ui';
+import {ProfileIdentitySkeleton} from '@/components/listing/PageSkeletons';
+import {Badge, EmptyState, ErrorState, Skeleton} from '@/components/ui';
 import {isPublished} from '@/lib/config';
 import './profile.css';
 
@@ -43,31 +44,39 @@ const SellerProfilePage = () => {
 
   return (
     <div className="container page">
-      <div className="card card--pad profile-identity">
-        {avatar ? (
-          <img src={avatar} alt="" width={64} height={64} />
-        ) : (
-          <span className="profile-identity__avatar" aria-hidden="true">
-            {name.slice(0, 1).toUpperCase()}
-          </span>
-        )}
-        <div>
-          <h1 className="profile-identity__name">{name}</h1>
-          {seller.data?.created_at ? (
-            <p className="muted small">
-              {t('profile.sellerSince', {
-                date: formatDate(seller.data.created_at, i18n.language),
-              })}
-            </p>
-          ) : null}
-          <div className="row-wrap" style={{marginTop: 'var(--space-2)'}}>
-            <Badge>{t('listing.sellerListings', {count: publicListings.length})}</Badge>
-            {Number(seller.data?.document?.status) === 2 ? (
-              <Badge tone="success">{t('listing.verifiedSeller')}</Badge>
+      {seller.isLoading ? (
+        <ProfileIdentitySkeleton showEmail={false} />
+      ) : (
+        <div className="card card--pad profile-identity">
+          {avatar ? (
+            <img src={avatar} alt="" width={64} height={64} />
+          ) : (
+            <span className="profile-identity__avatar" aria-hidden="true">
+              {name.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <div>
+            <h1 className="profile-identity__name">{name}</h1>
+            {seller.data?.created_at ? (
+              <p className="muted small">
+                {t('profile.sellerSince', {
+                  date: formatDate(seller.data.created_at, i18n.language),
+                })}
+              </p>
             ) : null}
+            <div className="row-wrap" style={{marginTop: 'var(--space-2)'}}>
+              {listings.isLoading ? (
+                <Skeleton width={96} height={24} radius="999px" />
+              ) : (
+                <Badge>{t('listing.sellerListings', {count: publicListings.length})}</Badge>
+              )}
+              {Number(seller.data?.document?.status) === 2 ? (
+                <Badge tone="success">{t('listing.verifiedSeller')}</Badge>
+              ) : null}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <h2>{t('home.latestListings')}</h2>
 

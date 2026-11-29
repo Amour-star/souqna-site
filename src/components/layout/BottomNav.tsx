@@ -1,6 +1,7 @@
 import {NavLink} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {useUnreadMessages} from '@/hooks/useUnreadMessages';
+import {haptics} from '@/lib/haptics';
 
 /**
  * Mobile-browser tab bar. Mirrors the app's primary destinations so the web
@@ -25,6 +26,7 @@ export const BottomNav = () => {
           key={item.to}
           to={item.to}
           end={item.end}
+          onClick={() => haptics.selection()}
           className={({isActive}) =>
             [
               'bottom-nav__item',

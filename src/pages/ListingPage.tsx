@@ -33,6 +33,7 @@ import {
 import {errorMessage} from '@/lib/api/errorMessages';
 import {recordViewedListing} from '@/lib/browsingHistory';
 import {buildListingMeta} from '@/lib/seoMeta';
+import {haptics} from '@/lib/haptics';
 import './listing-page.css';
 
 const ListingPage = () => {
@@ -142,6 +143,7 @@ const ListingPage = () => {
       navigate('/login', {state: {from: listingPath(product), reason: 'contact'}});
       return;
     }
+    haptics.light();
     setContacting(true);
     try {
       // Firestore is only needed once the user actually contacts a seller.
@@ -162,6 +164,7 @@ const ListingPage = () => {
         },
       });
     } catch (error) {
+      haptics.error();
       show(errorMessage(error), 'error');
     } finally {
       setContacting(false);
@@ -174,11 +177,13 @@ const ListingPage = () => {
       navigate('/login', {state: {from: listingPath(product), reason: 'contact'}});
       return;
     }
+    haptics.light();
     setShowPhone(true);
   };
 
   const shareListing = async () => {
     if (!product) return;
+    haptics.light();
     const url = `${SITE_URL}${listingPath(product)}`;
     if (navigator.share) {
       try {
@@ -220,10 +225,12 @@ const ListingPage = () => {
         details: reportDetails,
         listingUrl: `${SITE_URL}${listingPath(product)}`,
       });
+      haptics.success();
       show(t('listing.reportSubmitted'), 'success');
       setReportOpen(false);
       setReportDetails('');
     } catch (error) {
+      haptics.error();
       show(errorMessage(error), 'error');
     } finally {
       setReporting(false);

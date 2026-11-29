@@ -1,6 +1,5 @@
-import {api} from './client';
+import {api, type ApiRequestConfig, getAccessToken} from './client';
 import {PAGE_SIZE} from '@/lib/config';
-import {getAccessToken} from './client';
 import {parseCustomFields} from '@/lib/format';
 import type {ID, Paginated, Product, ProductFilters} from '@/types';
 
@@ -209,7 +208,8 @@ export const fetchRelatedProducts = async (
   limit = 8,
 ): Promise<Product[]> => {
   try {
-    const {data} = await api.get(`productDetails/${id}/related`, {params: {limit}});
+    const config: ApiRequestConfig = {params: {limit}, silent: true};
+    const {data} = await api.get(`productDetails/${id}/related`, config);
     if (data?.success && Array.isArray(data.data)) {
       return (data.data as Product[]).filter(entry => entry.id !== id).slice(0, limit);
     }
@@ -231,11 +231,24 @@ export const fetchProductsByCategory = async (id: ID): Promise<Product[]> => {
   return Array.isArray(data?.data) ? data.data : [];
 };
 
-/** Records a view. Fire-and-forget: a failure must never block the page. */
+let viewTrackingUnavailable = false;
+
+/** Resets the view-tracking circuit breaker (used by unit tests). */
+export const resetViewTrackingState = () => {
+  viewTrackingUnavailable = false;
+};
+
+/** Records a view. Fire-and-forget: a failure must never block or surface errors on the page. */
 export const recordProductView = async (id: ID, viewerKey: string) => {
+  if (viewTrackingUnavailable) return;
   try {
-    await api.post(`products/${id}/view`, {viewerKey, viewer_key: viewerKey});
-  } catch {
+    const config: ApiRequestConfig = {silent: true};
+    await api.post(`products/${id}/view`, {viewerKey, viewer_key: viewerKey}, config);
+  } catch (error) {
+    const status = (error as {response?: {status?: number}})?.response?.status;
+    if (status === 404 || (typeof status === 'number' && status >= 500)) {
+      viewTrackingUnavailable = true;
+    }
     /* view counting is best-effort */
   }
 };
