@@ -6,6 +6,7 @@ import {initI18n} from '@/lib/i18n';
 import '@/styles/global.css';
 import {AuthProvider} from '@/lib/auth/AuthContext';
 import {ToastProvider} from '@/components/ui/ToastProvider';
+import {Analytics} from '@vercel/analytics/react';
 import {App} from './App';
 
 /**
@@ -38,6 +39,7 @@ void initI18n().then(() => {
           <AuthProvider>
             <ToastProvider>
               <App />
+              <Analytics />
             </ToastProvider>
           </AuthProvider>
         </BrowserRouter>
