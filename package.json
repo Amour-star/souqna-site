@@ -9,6 +9,8 @@
     "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build && node scripts/finalize-build.mjs",
     "build:only": "vite build",
     "preview": "vite preview",
+    "build:hostinger": "npm run build && vite build --ssr hosting/start.ts --outDir build",
+    "start": "node build/start.js",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json",
     "lint": "eslint src --ext .ts,.tsx",
     "test": "vitest run",

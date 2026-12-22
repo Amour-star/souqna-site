@@ -22,8 +22,15 @@ export const first = (value: string | string[] | undefined): string => (Array.is
 
 const shellCache = new Map<string, {at: number; html: string}>();
 
+let readShell: (() => Promise<string>) | null = null;
+/** Self-hosted servers have the shell on disk and need no HTTP round trip. */
+export const setShellReader = (reader: (() => Promise<string>) | null) => {
+  readShell = reader;
+};
+
 /** The built SPA (renamed to app-shell.html at build time so `/` reaches the function). */
 export const loadShell = async (host: string): Promise<string> => {
+  if (readShell) return readShell();
   const hit = shellCache.get(host);
   if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.html;
   const response = await fetch(`https://${host}/app-shell.html`, {signal: AbortSignal.timeout(8000)});
