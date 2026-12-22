@@ -1,4 +1,6 @@
+import {SITE} from './config.js';
 import {renderDocument, renderShellWithRobots} from './document.js';
+import {prefersMarkdown, renderMarkdown} from './markdown.js';
 import type {PageResult} from './pages.js';
 
 export interface Req {
@@ -34,8 +36,18 @@ export const loadShell = async (host: string): Promise<string> => {
 const cacheControl = (ttl: number) =>
   ttl > 0 ? `public, max-age=0, s-maxage=${ttl}, stale-while-revalidate=${Math.max(ttl * 12, 3600)}` : 'no-store';
 
-export const sendPage = (res: Res, shell: string, result: PageResult) => {
+/** RFC 8288: machine-readable alternates of a page. */
+const linkHeader = (canonicalPath: string) =>
+  [
+    `<${SITE}${encodeURI(canonicalPath)}>; rel="alternate"; type="text/markdown"`,
+    `<${SITE}/llms.txt>; rel="describedby"; type="text/plain"`,
+    `<${SITE}/.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"`,
+  ].join(', ');
+
+export const sendPage = (res: Res, shell: string, result: PageResult, accept = '') => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  // One URL, two representations: caches must key on Accept.
+  res.setHeader('Vary', 'Accept');
   res.setHeader('Cache-Control', cacheControl(result.ttl));
   if (result.retryAfter) res.setHeader('Retry-After', String(result.retryAfter));
   if (result.redirect) {
@@ -45,6 +57,12 @@ export const sendPage = (res: Res, shell: string, result: PageResult) => {
   }
   if (result.kind === 'doc' && result.doc) {
     if (!result.doc.indexable) res.setHeader('X-Robots-Tag', 'noindex, follow');
+    res.setHeader('Link', linkHeader(result.doc.canonicalPath));
+    if (prefersMarkdown(accept)) {
+      res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      res.status(result.status).send(renderMarkdown(result.doc));
+      return;
+    }
     res.status(result.status).send(renderDocument(shell, result.doc));
     return;
   }

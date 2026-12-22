@@ -147,7 +147,7 @@ describe('home, guides and private routes', () => {
     const result = await route(many(30), '/');
     expect(result.doc!.title).toBe('سوقنا | سوق سوريا للبيع والشراء – سيارات وعقارات وموبايلات');
     const types = result.doc!.ld!.map((e: any) => e['@type']);
-    expect(types).toEqual(['Organization', 'WebSite']);
+    expect(types).toEqual(['Organization', 'WebSite', 'Service', 'MobileApplication', 'FAQPage', 'ItemList']);
     const org = result.doc!.ld![0] as any;
     expect(org.address).toBeUndefined(); // no invented LocalBusiness address
     expect(org.aggregateRating).toBeUndefined();

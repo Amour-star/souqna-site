@@ -89,6 +89,9 @@ export const Footer = () => {
           <h3 className="site-footer__heading">{t('footer.legal')}</h3>
           <ul className="site-footer__list">
             <li>
+              <a href="/about.html">{t('footer.about')}</a>
+            </li>
+            <li>
               <a href="/safety.html">{t('footer.safety')}</a>
             </li>
             <li>

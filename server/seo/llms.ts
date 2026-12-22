@@ -23,6 +23,9 @@ ${line('كيف يعمل سوقنا', '/how-it-works.html', 'How buying and selli
 ${line('الأسئلة الشائعة', '/faq.html', 'Frequently asked questions')}
 ${line('نصائح الأمان', '/safety.html', 'Safe-trading advice')}
 ${line('الدعم', '/support.html', `Contact: ${SUPPORT_EMAIL}`)}
+${line('من نحن', '/about.html', 'About Souqna')}
+${line('شروط الاستخدام', '/terms.html', 'Terms of use')}
+${line('سياسة الخصوصية', '/privacy.html', 'Privacy policy')}
 
 ## Guides (Arabic)
 ${GUIDES.map(guide => line(guide.title, `/guides/${guide.slug}`)).join('\n')}
@@ -35,6 +38,8 @@ ${popular.map(city => line(`إعلانات ${city.ar}`, cityPath(city), city.en)
 
 ## Discovery
 - Sitemap index: ${SITE}/sitemap.xml
+- MCP server (read-only, no auth): ${SITE}/mcp — card: ${SITE}/.well-known/mcp/server-card.json
+- Send "Accept: text/markdown" to any public page to get it as Markdown.
 - Individual listings live at ${SITE}/listing/<title-city>-<id> and carry schema.org Product/Offer markup.
 - Account, messaging and internal search pages are not public content and are excluded.
 

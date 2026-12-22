@@ -118,4 +118,10 @@ export const trustBlock = (): string => `<aside aria-labelledby="trust-h">
   النشر مجاني، والتواصل بين البائع والمشتري يتم عبر محادثة داخل المنصة.
   اطّلع على <a href="/safety.html">نصائح الأمان</a> و<a href="/faq.html">الأسئلة الشائعة</a>،
   أو راسل الدعم على <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>
+  <ul>
+    <li><a href="/about.html">من نحن – About</a></li>
+    <li><a href="/support.html#contact">تواصل معنا – Contact</a></li>
+    <li><a href="/terms.html">شروط الاستخدام – Terms</a></li>
+    <li><a href="/privacy.html">سياسة الخصوصية – Privacy</a></li>
+  </ul>
 </aside>`;

@@ -8,6 +8,7 @@ import {AuthProvider} from '@/lib/auth/AuthContext';
 import {ToastProvider} from '@/components/ui/ToastProvider';
 import {Analytics} from '@vercel/analytics/react';
 import {App} from './App';
+import {registerWebMcpTools} from '@/lib/webmcp';
 
 /**
  * Query defaults tuned for a marketplace: data is fresh enough to avoid
@@ -28,6 +29,9 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Registered before anything async so agents find the tools on page load.
+registerWebMcpTools();
 
 // Translations are awaited so the first paint is already localized rather
 // than flashing raw keys.

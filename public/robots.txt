@@ -5,6 +5,8 @@
 # keeping a page OUT of the index is done with noindex (meta / X-Robots-Tag), not with this file.
 
 User-agent: *
+# Content usage preferences (contentsignals.org): search and AI answers yes, model training no.
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 
 # Account and utility routes — no public content.
