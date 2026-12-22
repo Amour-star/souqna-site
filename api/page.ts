@@ -32,7 +32,7 @@ export default async function handler(req: Req, res: Res) {
   }
 
   try {
-    sendPage(res, shell, await resolveRoute(httpBackend, {path, query}));
+    sendPage(res, shell, await resolveRoute(httpBackend, {path, query}), first(req.headers.accept));
   } catch (error) {
     // Never take a page down because SEO enrichment failed: serve the plain shell.
     console.error('page render failed', path, (error as Error).message);

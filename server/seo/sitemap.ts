@@ -49,7 +49,7 @@ export const sitemapIndexXml = (files: {path: string; lastmod?: string | null}[]
  * Real HTML files in public/ that are worth indexing. Their lastmod is omitted
  * on purpose: we only publish a date we can vouch for.
  */
-export const STATIC_PUBLIC_PAGES = ['/how-it-works.html', '/safety.html', '/faq.html', '/support.html', '/privacy.html', '/terms.html'];
+export const STATIC_PUBLIC_PAGES = ['/about.html', '/how-it-works.html', '/safety.html', '/faq.html', '/support.html', '/privacy.html', '/terms.html'];
 
 export const pagesEntries = (newest: string | null): SitemapEntry[] => [
   {path: '/', lastmod: newest},

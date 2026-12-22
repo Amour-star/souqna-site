@@ -7,6 +7,7 @@ const dir = path.resolve(__dirname, '../../public');
 const pages = readdirSync(dir).filter(f => f.endsWith('.html'));
 
 const ARABIC_LEGAL_PAGES = [
+  'about.html',
   'safety.html',
   'faq.html',
   'how-it-works.html',

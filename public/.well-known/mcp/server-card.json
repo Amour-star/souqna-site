@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "name": "souqna",
+  "description": "Search public classified ads on Souqna, the Syrian marketplace. Read-only, no authentication.",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "souqna",
+    "title": "Souqna – سوقنا",
+    "version": "1.0.0"
+  },
+  "endpoint": "https://www.souqna.net/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://www.souqna.net/mcp"
+  },
+  "capabilities": {
+    "tools": {}
+  },
+  "authentication": {
+    "required": false
+  },
+  "documentationUrl": "https://www.souqna.net/llms.txt"
+}

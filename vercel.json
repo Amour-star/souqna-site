@@ -24,6 +24,7 @@
     {"source": "/sitemap-cities.xml", "destination": "/api/sitemap?f=cities"},
     {"source": "/sitemap-listings-:n.xml", "destination": "/api/sitemap?f=listings&n=:n"},
     {"source": "/llms.txt", "destination": "/api/ops?op=llms"},
+    {"source": "/mcp", "destination": "/api/ops?op=mcp"},
     {"source": "/:key([a-f0-9]{32}).txt", "destination": "/api/ops?op=indexnow-key&key=:key"},
     {
       "source": "/((?!assets/|\\.well-known/|api/|.*\\.[A-Za-z0-9]+$).*)",
@@ -54,6 +55,13 @@
       "source": "/.well-known/apple-app-site-association",
       "headers": [
         {"key": "Content-Type", "value": "application/json"},
+        {"key": "Cache-Control", "value": "public, max-age=3600"}
+      ]
+    },
+    {
+      "source": "/.well-known/mcp/server-card.json",
+      "headers": [
+        {"key": "Access-Control-Allow-Origin", "value": "*"},
         {"key": "Cache-Control", "value": "public, max-age=3600"}
       ]
     },

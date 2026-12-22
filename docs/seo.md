@@ -112,3 +112,11 @@ Submitting never guarantees indexing.
 * Condition data is almost always empty (3 of 5,161) — asking sellers for it would enable richer `itemCondition`.
 * Social preview falls back to the 512×512 logo; a 1200×630 brand image would be better (needs a designed asset).
 * Previews of this branch are behind Vercel auth, so full-page checks were done by unit tests and by rendering real API data locally (see PR/branch notes), not on production.
+
+## Agent readiness
+
+- **Markdown:** `api/page.ts` returns Markdown for `Accept: text/markdown` (`server/seo/markdown.ts`), with `Vary: Accept` and a `Link` header.
+- **MCP:** `POST /mcp` is a read-only server (`server/seo/mcp.ts`); its card is `public/.well-known/mcp/server-card.json`.
+- **WebMCP:** `src/lib/webmcp.ts` registers the same tools in the browser.
+- **Content signals:** set in `public/robots.txt`.
+- **Business details:** set `SEO_BUSINESS_PHONE`, `SEO_BUSINESS_STREET`, `SEO_BUSINESS_POSTAL_CODE`, `SEO_BUSINESS_CITY` and `SEO_BUSINESS_COUNTRY` in Vercel to add `telephone` and `address` to the Organization JSON-LD.

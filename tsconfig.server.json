@@ -6,5 +6,5 @@
     "target": "ES2022",
     "noEmit": true
   },
-  "include": ["server", "api", "scripts/*.ts", "src/data/syria-cities.ts"]
+  "include": ["server", "api", "hosting", "scripts/*.ts", "src/data/syria-cities.ts"]
 }

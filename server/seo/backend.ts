@@ -11,6 +11,8 @@ export interface SearchFilters {
   categoryID?: string;
   subCategoryID?: string;
   city_id?: number;
+  /** Free-text match on the listing title. */
+  productName?: string;
 }
 
 export interface Page<T> {

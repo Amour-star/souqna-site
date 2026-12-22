@@ -13,6 +13,17 @@ export const MEDIA = API.replace(/\/api$/i, '');
 export const BRAND = 'سوقنا';
 export const BRAND_EN = 'Souqna';
 export const SUPPORT_EMAIL = 'payment@souqna.net';
+/**
+ * Public business phone and postal address for the Organization JSON-LD. Unset
+ * values are left out: publish only details that are really the business's.
+ */
+export const BUSINESS_PHONE = env('SEO_BUSINESS_PHONE');
+export const BUSINESS_ADDRESS = {
+  streetAddress: env('SEO_BUSINESS_STREET'),
+  postalCode: env('SEO_BUSINESS_POSTAL_CODE'),
+  addressLocality: env('SEO_BUSINESS_CITY'),
+  addressCountry: env('SEO_BUSINESS_COUNTRY'),
+};
 export const STORE_LINKS = {
   android: 'https://play.google.com/store/apps/details?id=com.souqnaapp',
   ios: 'https://apps.apple.com/us/app/souqna-app/id6753893826',

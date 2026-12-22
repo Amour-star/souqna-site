@@ -1,11 +1,12 @@
 import {mapLimit, type Backend} from './backend.js';
 import {CITIES, cityBySlug, cityById, cityPath, type SeoCity} from './cities.js';
 import {HOME_DESCRIPTION, HOME_TITLE} from '../../src/lib/seoCopy.js';
-import {BRAND, BRAND_EN, MEDIA, MIN_CITY_LISTINGS, MIN_COMBO_LISTINGS, MIN_SUBCATEGORY_LISTINGS, PAGE_SIZE, SITE, STORE_LINKS, SUPPORT_EMAIL} from './config.js';
+import {BRAND, BRAND_EN, MEDIA, MIN_CITY_LISTINGS, MIN_COMBO_LISTINGS, MIN_SUBCATEGORY_LISTINGS, PAGE_SIZE, SITE} from './config.js';
 import type {PageDoc} from './document.js';
 import {GUIDES, guideBySlug, type Guide} from './guides.js';
+import {faqSection, homeLd} from './homeSchema.js';
 import {
-  breadcrumbLd, breadcrumbNav, collectionLd, coverUrl, descriptionSnippet, imageAlt, linkList, listingList, paginationNav, trustBlock,
+  breadcrumbLd, breadcrumbNav, collectionLd, coverUrl, descriptionSnippet, imageAlt, itemListLd, linkList, listingList, paginationNav, trustBlock,
   type Crumb,
 } from './html.js';
 import {
@@ -120,6 +121,7 @@ const homePage = async (backend: Backend, now: Date): Promise<PageResult> => {
   <section aria-labelledby="latest-h"><h2 id="latest-h">أحدث الإعلانات</h2>${listingList(listings, {eager: 2})}</section>
   <section aria-labelledby="guides-h"><h2 id="guides-h">أدلة وإجابات مفيدة</h2>
   ${linkList(GUIDES.map(guide => ({label: guide.title, path: `/guides/${guide.slug}`})))}</section>
+  ${faqSection()}
   ${trustBlock()}
 </main>`;
 
@@ -132,36 +134,7 @@ const homePage = async (backend: Backend, now: Date): Promise<PageResult> => {
       description: HOME_DESCRIPTION,
       canonicalPath: '/',
       indexable: true,
-      ld: [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'Organization',
-          '@id': `${SITE}/#organization`,
-          name: BRAND_EN,
-          alternateName: BRAND,
-          url: `${SITE}/`,
-          logo: {'@type': 'ImageObject', url: `${SITE}/logo.png`, width: 512, height: 512},
-          description: 'منصة سورية مجانية للبيع والشراء تعمل على الويب وعلى أندرويد وآيفون.',
-          areaServed: {'@type': 'Country', name: 'Syria'},
-          contactPoint: [{'@type': 'ContactPoint', contactType: 'customer support', email: SUPPORT_EMAIL, availableLanguage: ['ar', 'en']}],
-          sameAs: [STORE_LINKS.android, STORE_LINKS.ios],
-        },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'WebSite',
-          '@id': `${SITE}/#website`,
-          name: `${BRAND_EN} – ${BRAND}`,
-          url: `${SITE}/`,
-          inLanguage: 'ar',
-          publisher: {'@id': `${SITE}/#organization`},
-          // /search?q= is a working public search page (it is noindex, which is fine for a SearchAction target).
-          potentialAction: {
-            '@type': 'SearchAction',
-            target: {'@type': 'EntryPoint', urlTemplate: `${SITE}/search?q={search_term_string}`},
-            'query-input': 'required name=search_term_string',
-          },
-        },
-      ],
+      ld: [...homeLd(), ...(listings.length ? [itemListLd(listings)] : [])],
       body,
     },
   };
