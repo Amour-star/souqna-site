@@ -24,13 +24,31 @@ export const htmlToMarkdown = (html: string): string => {
     const heading = tag.match(/^h([1-6])$/);
     if (heading) out += closing ? '\n\n' : `\n\n${'#'.repeat(Number(heading[1]))} `;
     else if (tag === 'a') {
-      if (closing) {
+      if (!closing) links.push({href: absolute(attr(token, 'href')), start: out.length});
+      else {
         const link = links.pop();
         if (link?.href) {
-          // A block element right inside <li> must not detach the bullet from its text.
-    .replace(/^-\n+(?=[^-\n])/gm, '- ')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+          // Card links wrap an image and a heading: keep the whole link on one line.
+          const label = out.slice(link.start).replace(/#{1,6} /g, '').replace(/\s+/g, ' ').trim();
+          out = `${out.slice(0, link.start)}[${label}](${link.href})`;
+        }
+      }
+    } else if (tag === 'li') out += closing ? '' : '\n- ';
+    else if (tag === 'strong') out += '**';
+    else if (tag === 'br') out += '\n';
+    else if (tag === 'img') out += ` ![${attr(token, 'alt')}](${absolute(attr(token, 'src'))}) `;
+    else if (['p', 'ul', 'ol', 'dl', 'dt', 'dd', 'section', 'article', 'aside', 'nav', 'main', 'div'].includes(tag)) out += '\n\n';
+  }
+  return (
+    out
+      .split('\n')
+      .map(line => line.replace(/[ \t]+/g, ' ').trim())
+      .join('\n')
+      // A block element right inside <li> must not detach the bullet from its text.
+      .replace(/^-\n+(?=[^-\n])/gm, '- ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()
+  );
 };
 
 export const renderMarkdown = (doc: PageDoc): string =>
