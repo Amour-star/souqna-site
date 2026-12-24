@@ -1,4 +1,4 @@
-import {BRAND, BRAND_EN, SITE, SUPPORT_EMAIL} from './config.js';
+import {BRAND, BRAND_EN, BUSINESS_PHONE, SITE, SUPPORT_EMAIL} from './config.js';
 import {CITIES, cityPath} from './cities.js';
 import {GUIDES} from './guides.js';
 import {categoryPhrase} from './landing.js';
@@ -22,7 +22,7 @@ ${line('الصفحة الرئيسية', '/', 'Latest listings, categories and ci
 ${line('كيف يعمل سوقنا', '/how-it-works.html', 'How buying and selling works')}
 ${line('الأسئلة الشائعة', '/faq.html', 'Frequently asked questions')}
 ${line('نصائح الأمان', '/safety.html', 'Safe-trading advice')}
-${line('الدعم', '/support.html', `Contact: ${SUPPORT_EMAIL}`)}
+${line('الدعم', '/support.html', `Contact: ${SUPPORT_EMAIL}${BUSINESS_PHONE ? `, ${BUSINESS_PHONE}` : ''}`)}
 ${line('من نحن', '/about.html', 'About Souqna')}
 ${line('شروط الاستخدام', '/terms.html', 'Terms of use')}
 ${line('سياسة الخصوصية', '/privacy.html', 'Privacy policy')}

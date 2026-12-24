@@ -14,15 +14,15 @@ export const BRAND = 'سوقنا';
 export const BRAND_EN = 'Souqna';
 export const SUPPORT_EMAIL = 'payment@souqna.net';
 /**
- * Public business phone and postal address for the Organization JSON-LD. Unset
- * values are left out: publish only details that are really the business's.
+ * Public business phone and postal address for the Organization JSON-LD.
+ * Override with SEO_BUSINESS_* environment variables if needed.
  */
-export const BUSINESS_PHONE = env('SEO_BUSINESS_PHONE');
+export const BUSINESS_PHONE = env('SEO_BUSINESS_PHONE') || '+49 17641586760';
 export const BUSINESS_ADDRESS = {
-  streetAddress: env('SEO_BUSINESS_STREET'),
-  postalCode: env('SEO_BUSINESS_POSTAL_CODE'),
-  addressLocality: env('SEO_BUSINESS_CITY'),
-  addressCountry: env('SEO_BUSINESS_COUNTRY'),
+  streetAddress: env('SEO_BUSINESS_STREET') || 'Lange Malterse 13',
+  postalCode: env('SEO_BUSINESS_POSTAL_CODE') || '44795',
+  addressLocality: env('SEO_BUSINESS_CITY') || 'Bochum',
+  addressCountry: env('SEO_BUSINESS_COUNTRY') || 'DE',
 };
 export const STORE_LINKS = {
   android: 'https://play.google.com/store/apps/details?id=com.souqnaapp',
