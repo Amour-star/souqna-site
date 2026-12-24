@@ -65,7 +65,7 @@ optional backend hook in `backend-patch/SEO_PING.md`. Because the feed is newest
 between two cache refreshes; Google tolerates this.
 
 ## 3. Structured data
-Home: `Organization` (name, logo, support e-mail, app-store `sameAs`, no address) + `WebSite` with `SearchAction` (`/search?q=` is a working page).
+Home: `Organization` (name, logo, support e-mail, telephone, postal address, app-store `sameAs`) + `WebSite` with `SearchAction` (`/search?q=` is a working page).
 Category/city: `BreadcrumbList` + `CollectionPage` with `ItemList`. Listing: `Product` + `Offer` (price/currency/availability, seller name that the page also shows)
 + `BreadcrumbList`. `Offer` is omitted when the price is missing or ≤ 1 (sellers use 0/1 as "call for price"). `itemCondition` only when the listing states it.
 No ratings, reviews, addresses or invented availability. Guides: `Article` + `FAQPage` + `BreadcrumbList`.
@@ -119,4 +119,4 @@ Submitting never guarantees indexing.
 - **MCP:** `POST /mcp` is a read-only server (`server/seo/mcp.ts`); its card is `public/.well-known/mcp/server-card.json`.
 - **WebMCP:** `src/lib/webmcp.ts` registers the same tools in the browser.
 - **Content signals:** set in `public/robots.txt`.
-- **Business details:** set `SEO_BUSINESS_PHONE`, `SEO_BUSINESS_STREET`, `SEO_BUSINESS_POSTAL_CODE`, `SEO_BUSINESS_CITY` and `SEO_BUSINESS_COUNTRY` in Vercel to add `telephone` and `address` to the Organization JSON-LD.
+- **Business details:** defaults for `telephone` and `address` in the Organization JSON-LD live in `server/seo/config.ts` and can be overridden with `SEO_BUSINESS_PHONE`, `SEO_BUSINESS_STREET`, `SEO_BUSINESS_POSTAL_CODE`, `SEO_BUSINESS_CITY` and `SEO_BUSINESS_COUNTRY`.

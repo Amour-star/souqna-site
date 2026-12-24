@@ -149,7 +149,15 @@ describe('home, guides and private routes', () => {
     const types = result.doc!.ld!.map((e: any) => e['@type']);
     expect(types).toEqual(['Organization', 'WebSite', 'Service', 'MobileApplication', 'FAQPage', 'ItemList']);
     const org = result.doc!.ld![0] as any;
-    expect(org.address).toBeUndefined(); // no invented LocalBusiness address
+    expect(org.telephone).toBe('+49 17641586760');
+    expect(org.contactPoint[0].telephone).toBe('+49 17641586760');
+    expect(org.address).toEqual({
+      '@type': 'PostalAddress',
+      streetAddress: 'Lange Malterse 13',
+      postalCode: '44795',
+      addressLocality: 'Bochum',
+      addressCountry: 'DE',
+    });
     expect(org.aggregateRating).toBeUndefined();
     expect(result.doc!.body).toContain('/guides/used-cars-syria');
     expect(result.doc!.body).toContain('/city/damascus');
